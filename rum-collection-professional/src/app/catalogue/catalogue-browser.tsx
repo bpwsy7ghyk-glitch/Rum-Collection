@@ -85,7 +85,7 @@ export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
         <button className="detail-close" onClick={() => setSelected(null)} aria-label="Close profile">×</button>
         <header className="detail-header">
           <div className="kicker">Rum Collection <span> / </span> Bottle dossier</div>
-          <p className="detail-origin">{selected.country ?? "Origin not listed"}{selected.region ? ` · ${selected.region}` : ""}</p>
+          <p className="detail-origin">{selected.country ?? "Origin not listed"}</p>
           <h2 id="detail-title">{selected.official_name}</h2>
           <p className="detail-lead">{[selected.distillery, selected.producer, selected.bottler].filter(Boolean).join(" · ")}</p>
           <div className="detail-tags">{selected.vintage_year && <span>Vintage {selected.vintage_year}</span>}{selected.age_statement && <span>{selected.age_statement}</span>}{selected.abv != null && <span>{selected.abv}% ABV</span>}</div>
