@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+
+type Profile = Record<string, unknown>;
+type SourceReference = { publisher?: string; title?: string; url?: string; source_type?: string; supports?: string[]; checked_date?: string };
 
 export type Bottle = {
   id: string;
@@ -18,7 +21,45 @@ export type Bottle = {
   edition_name: string | null;
   description: string | null;
   data_confidence: string;
+  technical_profile: Profile | null;
+  sensory_profile: Profile | null;
+  collector_profile: Profile | null;
+  source_references: SourceReference[] | null;
 };
+
+function labelFor(key: string) {
+  return key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function renderProfileValue(value: unknown): ReactNode {
+  if (value === null || value === undefined || value === "") return <span>Not recorded</span>;
+  if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>;
+  if (Array.isArray(value)) {
+    if (value.length === 0) return <span>Not recorded</span>;
+    return <ul className="profile-list">{value.map((item, index) => <li key={index}>{renderProfileValue(item)}</li>)}</ul>;
+  }
+  if (typeof value === "object") {
+    const entries = Object.entries(value as Profile).filter(([, item]) => item !== null && item !== undefined && item !== "");
+    if (!entries.length) return <span>Not recorded</span>;
+    return <dl className="profile-nested">{entries.map(([key, item]) => (
+      <div key={key}><dt>{labelFor(key)}</dt><dd>{renderProfileValue(item)}</dd></div>
+    ))}</dl>;
+  }
+  return <span>{String(value)}</span>;
+}
+
+function ProfileSection({ title, data }: { title: string; data: Profile | null }) {
+  const entries = Object.entries(data ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
+  if (!entries.length) return null;
+  return (
+    <section className="profile-section">
+      <h3>{title}</h3>
+      <dl className="profile-nested">
+        {entries.map(([key, value]) => <div key={key}><dt>{labelFor(key)}</dt><dd>{renderProfileValue(value)}</dd></div>)}
+      </dl>
+    </section>
+  );
+}
 
 export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
   const [query, setQuery] = useState("");
@@ -68,7 +109,7 @@ export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
               <span className="bottle-facts">
                 {bottle.vintage_year ?? "—"} <i>·</i> {bottle.age_statement ?? "Age not stated"} <i>·</i> {bottle.abv != null ? `${bottle.abv}% ABV` : "ABV n/a"}
               </span>
-              <span className="bottle-open">View bottle profile ↗</span>
+              <span className="bottle-open">View complete bottle profile ↗</span>
             </button>
           ))}
         </section>
@@ -88,9 +129,28 @@ export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
               <div><dt>Bottler</dt><dd>{selected.bottler ?? "Not recorded"}</dd></div>
               <div><dt>Series</dt><dd>{selected.series_name ?? selected.edition_name ?? "Not recorded"}</dd></div>
             </dl>
+            {selected.description && <section className="profile-section"><h3>Description</h3><p className="profile-description">{selected.description}</p></section>}
+            <ProfileSection title="Technical profile" data={selected.technical_profile} />
+            <ProfileSection title="Tasting profile" data={selected.sensory_profile} />
+            <ProfileSection title="Collector & market profile" data={selected.collector_profile} />
+            {!!selected.source_references?.length && (
+              <section className="profile-section">
+                <h3>Sources and verification</h3>
+                <ul className="source-list">
+                  {selected.source_references.map((source, index) => (
+                    <li key={index}>
+                      <strong>{source.publisher ?? source.title ?? "Source"}</strong>
+                      {source.title && <span> — {source.title}</span>}
+                      {source.checked_date && <small> · checked {source.checked_date}</small>}
+                      {source.url && <a href={source.url} target="_blank" rel="noreferrer">Open source ↗</a>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <div className="profile-note">
-              <strong>Data quality: partially verified</strong>
-              <p>This initial record is based on the collector catalogue export. Missing production, maturation, cask and tasting details are deliberately left blank until supported by reliable sources.</p>
+              <strong>Data quality: {selected.data_confidence.replace(/_/g, " ")}</strong>
+              <p>Technical details, tasting notes and collector information are shown with their source references where available. Unreported facts remain unfilled rather than being guessed.</p>
             </div>
           </section>
         </div>
