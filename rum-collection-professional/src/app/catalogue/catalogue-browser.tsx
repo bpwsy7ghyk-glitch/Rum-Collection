@@ -6,69 +6,58 @@ type Profile = Record<string, unknown>;
 type SourceReference = { publisher?: string; title?: string; url?: string; source_type?: string; supports?: string[]; checked_date?: string };
 
 export type Bottle = {
-  id: string;
-  slug: string;
-  official_name: string;
-  producer: string | null;
-  distillery: string | null;
-  bottler: string | null;
-  country: string | null;
-  vintage_year: number | null;
-  age_statement: string | null;
-  abv: number | null;
-  volume_ml: number | null;
-  series_name: string | null;
-  edition_name: string | null;
-  description: string | null;
-  data_confidence: string;
-  technical_profile: Profile | null;
-  sensory_profile: Profile | null;
-  collector_profile: Profile | null;
-  source_references: SourceReference[] | null;
+  id: string; slug: string; official_name: string; producer: string | null; distillery: string | null;
+  bottler: string | null; country: string | null; vintage_year: number | null; age_statement: string | null;
+  abv: number | null; volume_ml: number | null; series_name: string | null; edition_name: string | null;
+  description: string | null; data_confidence: string; technical_profile: Profile | null;
+  sensory_profile: Profile | null; collector_profile: Profile | null; source_references: SourceReference[] | null;
 };
 
+const LABELS: Record<string, string> = {
+  mash_bill: "Mash bill", fermentation: "Fermentation", distillation: "Distillation", still_type: "Still type",
+  cask_type: "Cask type", cask: "Cask", maturation: "Maturation", ageing: "Ageing", age: "Age",
+  vintage: "Vintage", bottling_year: "Bottling year", release_year: "Release year", bottle_count: "Bottle count",
+  outturn: "Outturn", edition_size: "Edition size", strength: "Strength", abv: "Alcohol strength",
+  nose: "Nose", palate: "Palate", finish: "Finish", colour: "Colour", aroma: "Aroma",
+  rarity: "Rarity", significance: "Collector significance", market_value: "Market value",
+  investment_potential: "Long-term potential", provenance: "Provenance", distillery: "Distillery",
+  producer: "Producer", bottler: "Bottler", country: "Country", region: "Region"
+};
+const PRIORITY = ["nose", "palate", "finish", "colour", "aroma", "mash_bill", "fermentation", "distillation", "still_type", "cask_type", "maturation", "ageing", "rarity", "significance", "outturn", "edition_size", "market_value", "investment_potential"];
+
 function labelFor(key: string) {
-  return key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return LABELS[key.toLowerCase()] ?? key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
-
-function renderProfileValue(value: unknown): ReactNode {
-  if (value === null || value === undefined || value === "") return <span>Not recorded</span>;
-  if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>;
-  if (Array.isArray(value)) {
-    if (value.length === 0) return <span>Not recorded</span>;
-    return <ul className="profile-list">{value.map((item, index) => <li key={index}>{renderProfileValue(item)}</li>)}</ul>;
-  }
-  if (typeof value === "object") {
-    const entries = Object.entries(value as Profile).filter(([, item]) => item !== null && item !== undefined && item !== "");
-    if (!entries.length) return <span>Not recorded</span>;
-    return <dl className="profile-nested">{entries.map(([key, item]) => (
-      <div key={key}><dt>{labelFor(key)}</dt><dd>{renderProfileValue(item)}</dd></div>
-    ))}</dl>;
-  }
-  return <span>{String(value)}</span>;
+function present(value: unknown) {
+  return value !== null && value !== undefined && value !== "" && !(Array.isArray(value) && value.length === 0);
 }
-
-function ProfileSection({ title, data }: { title: string; data: Profile | null }) {
-  const entries = Object.entries(data ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
+function Value({ value }: { value: unknown }): ReactNode {
+  if (!present(value)) return null;
+  if (typeof value === "boolean") return <>{value ? "Yes" : "No"}</>;
+  if (Array.isArray(value)) return <ul className="profile-list">{value.map((item, i) => <li key={i}><Value value={item} /></li>)}</ul>;
+  if (typeof value === "object") return <dl className="profile-nested">{Object.entries(value as Profile).filter(([, v]) => present(v)).map(([k, v]) => <div key={k}><dt>{labelFor(k)}</dt><dd><Value value={v} /></dd></div>)}</dl>;
+  return <>{String(value)}</>;
+}
+function ProfileSection({ title, eyebrow, data }: { title: string; eyebrow: string; data: Profile | null }) {
+  const entries = Object.entries(data ?? {}).filter(([, value]) => present(value));
   if (!entries.length) return null;
-  return (
-    <section className="profile-section">
-      <h3>{title}</h3>
-      <dl className="profile-nested">
-        {entries.map(([key, value]) => <div key={key}><dt>{labelFor(key)}</dt><dd>{renderProfileValue(value)}</dd></div>)}
-      </dl>
-    </section>
-  );
+  const sorted = [...entries].sort(([a], [b]) => {
+    const ai = PRIORITY.indexOf(a.toLowerCase()), bi = PRIORITY.indexOf(b.toLowerCase());
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+  });
+  return <section className="profile-section">
+    <div className="profile-section-heading"><span>{eyebrow}</span><h3>{title}</h3></div>
+    <div className="profile-field-grid">{sorted.map(([key, value]) => <article className="profile-field" key={key}>
+      <h4>{labelFor(key)}</h4><div className="profile-field-value"><Value value={value} /></div>
+    </article>)}</div>
+  </section>;
 }
 
 export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("All origins");
   const [selected, setSelected] = useState<Bottle | null>(null);
-  const countries = useMemo(
-    () => ["All origins", ...Array.from(new Set(bottles.map((b) => b.country).filter(Boolean) as string[])).sort()],
-    [bottles]
-  );
+  const countries = useMemo(() => ["All origins", ...Array.from(new Set(bottles.map((b) => b.country).filter(Boolean) as string[])).sort(),], [bottles]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return bottles.filter((b) => {
@@ -78,83 +67,51 @@ export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
     });
   }, [bottles, country, query]);
 
-  return (
-    <>
-      <section className="catalogue-tools" aria-label="Catalogue filters">
-        <label className="search-field">
-          <span>Search bottles</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, distillery, producer, vintage…" />
-        </label>
-        <label className="filter-field">
-          <span>Origin</span>
-          <select value={country} onChange={(e) => setCountry(e.target.value)}>
-            {countries.map((item) => <option key={item} value={item}>{item}</option>)}
-          </select>
-        </label>
-      </section>
-      <div className="catalogue-summary">
-        <span>{filtered.length} {filtered.length === 1 ? "bottle" : "bottles"}</span>
-        <span>International archive · Technical records</span>
-      </div>
-      {filtered.length === 0 ? (
-        <div className="catalogue-empty"><h2>No bottles found</h2><p>Try another name, distillery or country.</p></div>
-      ) : (
-        <section className="bottle-grid" aria-label="Bottle catalogue">
-          {filtered.map((bottle) => (
-            <button className="bottle-card" key={bottle.id} onClick={() => setSelected(bottle)}>
-              <span className="bottle-card-mark" aria-hidden="true">RC</span>
-              <span className="bottle-country">{bottle.country ?? "Origin not listed"}</span>
-              <strong>{bottle.official_name}</strong>
-              <span className="bottle-distillery">{bottle.distillery ?? bottle.producer ?? "Producer not listed"}</span>
-              <span className="bottle-facts">
-                {bottle.vintage_year ?? "—"} <i>·</i> {bottle.age_statement ?? "Age not stated"} <i>·</i> {bottle.abv != null ? `${bottle.abv}% ABV` : "ABV n/a"}
-              </span>
-              <span className="bottle-open">View complete bottle profile ↗</span>
-            </button>
-          ))}
+  return <>
+    <section className="catalogue-tools" aria-label="Catalogue filters">
+      <label className="search-field"><span>Search bottles</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, distillery, producer, vintage…" /></label>
+      <label className="filter-field"><span>Origin</span><select value={country} onChange={(e) => setCountry(e.target.value)}>{countries.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+    </section>
+    <div className="catalogue-summary"><span>{filtered.length} {filtered.length === 1 ? "bottle" : "bottles"}</span><span>Collector&apos;s archive · Verified records</span></div>
+    {filtered.length === 0 ? <div className="catalogue-empty"><h2>No bottles found</h2><p>Try another name, distillery or country.</p></div> :
+      <section className="bottle-grid" aria-label="Bottle catalogue">{filtered.map((bottle) => <button className="bottle-card" key={bottle.id} onClick={() => setSelected(bottle)}>
+        <span className="bottle-card-top"><span className="bottle-card-mark">RC</span><span className="bottle-country">{bottle.country ?? "Origin not listed"}</span></span>
+        <strong>{bottle.official_name}</strong><span className="bottle-distillery">{bottle.distillery ?? bottle.producer ?? "Producer not listed"}</span>
+        <span className="bottle-facts">{bottle.vintage_year ?? "—"} <i>·</i> {bottle.age_statement ?? "Age not stated"} <i>·</i> {bottle.abv != null ? `${bottle.abv}% ABV` : "ABV n/a"}</span>
+        <span className="bottle-open">Open collector profile <span aria-hidden="true">↗</span></span>
+      </button>)}</section>}
+    {selected && <div className="detail-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
+      <section className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <button className="detail-close" onClick={() => setSelected(null)} aria-label="Close profile">×</button>
+        <header className="detail-header">
+          <div className="kicker">Rum Collection <span> / </span> Bottle dossier</div>
+          <p className="detail-origin">{selected.country ?? "Origin not listed"}{selected.region ? ` · ${selected.region}` : ""}</p>
+          <h2 id="detail-title">{selected.official_name}</h2>
+          <p className="detail-lead">{[selected.distillery, selected.producer, selected.bottler].filter(Boolean).join(" · ")}</p>
+          <div className="detail-tags">{selected.vintage_year && <span>Vintage {selected.vintage_year}</span>}{selected.age_statement && <span>{selected.age_statement}</span>}{selected.abv != null && <span>{selected.abv}% ABV</span>}</div>
+        </header>
+        <section className="detail-specs" aria-label="Bottle specifications">
+          <div><span>Vintage</span><strong>{selected.vintage_year ?? "—"}</strong></div>
+          <div><span>Age statement</span><strong>{selected.age_statement ?? "—"}</strong></div>
+          <div><span>Alcohol</span><strong>{selected.abv != null ? `${selected.abv}%` : "—"}</strong></div>
+          <div><span>Volume</span><strong>{selected.volume_ml ? `${selected.volume_ml} ml` : "—"}</strong></div>
+          <div><span>Bottler</span><strong>{selected.bottler ?? "—"}</strong></div>
+          <div><span>Series / edition</span><strong>{selected.series_name ?? selected.edition_name ?? "—"}</strong></div>
         </section>
-      )}
-      {selected && (
-        <div className="detail-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
-          <section className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-            <button className="detail-close" onClick={() => setSelected(null)} aria-label="Close profile">×</button>
-            <div className="kicker">Bottle profile · {selected.country ?? "Origin not listed"}</div>
-            <h2 id="detail-title">{selected.official_name}</h2>
-            <p className="detail-lead">{selected.distillery ?? "Distillery not listed"}{selected.producer ? ` · ${selected.producer}` : ""}</p>
-            <dl className="detail-facts">
-              <div><dt>Vintage</dt><dd>{selected.vintage_year ?? "Not recorded"}</dd></div>
-              <div><dt>Age statement</dt><dd>{selected.age_statement ?? "Not recorded"}</dd></div>
-              <div><dt>Alcohol</dt><dd>{selected.abv != null ? `${selected.abv}% ABV` : "Not recorded"}</dd></div>
-              <div><dt>Bottle size</dt><dd>{selected.volume_ml ? `${selected.volume_ml} ml` : "Not recorded"}</dd></div>
-              <div><dt>Bottler</dt><dd>{selected.bottler ?? "Not recorded"}</dd></div>
-              <div><dt>Series</dt><dd>{selected.series_name ?? selected.edition_name ?? "Not recorded"}</dd></div>
-            </dl>
-            {selected.description && <section className="profile-section"><h3>Description</h3><p className="profile-description">{selected.description}</p></section>}
-            <ProfileSection title="Technical profile" data={selected.technical_profile} />
-            <ProfileSection title="Tasting profile" data={selected.sensory_profile} />
-            <ProfileSection title="Collector & market profile" data={selected.collector_profile} />
-            {!!selected.source_references?.length && (
-              <section className="profile-section">
-                <h3>Sources and verification</h3>
-                <ul className="source-list">
-                  {selected.source_references.map((source, index) => (
-                    <li key={index}>
-                      <strong>{source.publisher ?? source.title ?? "Source"}</strong>
-                      {source.title && <span> — {source.title}</span>}
-                      {source.checked_date && <small> · checked {source.checked_date}</small>}
-                      {source.url && <a href={source.url} target="_blank" rel="noreferrer">Open source ↗</a>}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            <div className="profile-note">
-              <strong>Data quality: {selected.data_confidence.replace(/_/g, " ")}</strong>
-              <p>Technical details, tasting notes and collector information are shown with their source references where available. Unreported facts remain unfilled rather than being guessed.</p>
-            </div>
-          </section>
-        </div>
-      )}
-    </>
-  );
+        {selected.description && <section className="profile-section description-section"><div className="profile-section-heading"><span>01 · Overview</span><h3>About this release</h3></div><p className="profile-description">{selected.description}</p></section>}
+        <ProfileSection title="Technical dossier" eyebrow="02 · Production" data={selected.technical_profile} />
+        <ProfileSection title="Tasting notes" eyebrow="03 · Sensory profile" data={selected.sensory_profile} />
+        <ProfileSection title="Collector perspective" eyebrow="04 · Collectability" data={selected.collector_profile} />
+        {!!selected.source_references?.length && <section className="profile-section source-section">
+          <div className="profile-section-heading"><span>05 · Documentation</span><h3>Sources & verification</h3></div>
+          <ol className="source-list">{selected.source_references.map((source, index) => <li key={index}>
+            <div><strong>{source.publisher ?? source.title ?? "Reference source"}</strong>{source.title && source.publisher && <span> — {source.title}</span>}</div>
+            {source.checked_date && <small>Checked {source.checked_date}</small>}
+            {source.url && <a href={source.url} target="_blank" rel="noreferrer">View reference ↗</a>}
+          </li>)}</ol>
+        </section>}
+        <footer className="profile-note"><span>ARCHIVE STANDARD</span><strong>Data confidence: {selected.data_confidence.replace(/_/g, " ")}</strong><p>Unverified or unavailable facts are deliberately left blank. Technical, sensory and collector details are presented from the records and references available in the archive.</p></footer>
+      </section>
+    </div>}
+  </>;
 }
