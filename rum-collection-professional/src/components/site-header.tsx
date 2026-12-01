@@ -1,7 +1,6 @@
 const links = [
   { href: "/", label: "Dashboard" },
-  { href: "/my-collection", label: "My Collection" },
-  { href: "/catalogue", label: "Catalogue" },
+  { href: "/collection", label: "Collection" },
   { href: "/distillery-world", label: "Distillery World" },
   { href: "/rum-market", label: "Rum Market" },
   { href: "/rare-collectible", label: "Rare & Collectible" },
