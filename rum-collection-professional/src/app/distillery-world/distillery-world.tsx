@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import type { MapDistillery } from "./distillery-map";
 
@@ -196,7 +197,7 @@ function Card({ d, onFocus, selected }: { d: D; onFocus: (d: D) => void; selecte
   return (
     <article className={"world-distillery-card" + (selected ? " is-selected" : "")}>
       <div className="world-distillery-top">
-        <h4>{d.name}</h4>
+        <h4><Link href={`/distillery-world/${d.id}`} className="world-distillery-name-link">{d.name}</Link></h4>
         {d.location && <span>{d.location}</span>}
       </div>
       {d.latitude !== null && d.longitude !== null && (
