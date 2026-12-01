@@ -161,3 +161,38 @@ h1 { font: clamp(42px, 7vw, 76px)/1.02 Georgia, serif; margin:18px 0; font-weigh
  .source-list li { grid-template-columns:1fr; }
  .source-list a { grid-column:1; grid-row:auto; }
 }
+
+/* Distillery World interactive globe */
+.world-intro{padding:54px 0 28px;max-width:780px}.world-intro h1{font-size:clamp(40px,6vw,64px)}
+.world-map-card{border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,#1d211e,#10191d);overflow:hidden}
+.world-map-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.world-map-head p{margin:7px 0 0;color:var(--muted);font-size:12px}
+.world-map-actions{display:flex;align-items:center;gap:9px;color:var(--gold-light);font-size:12px}
+.world-map-actions button{min-width:34px;height:34px;padding:0 10px;background:#191b18;border:1px solid #67553a;border-radius:4px;color:var(--gold-light);cursor:pointer}
+.world-map-actions button:last-child{padding:0 13px}
+.world-canvas-wrap{position:relative;height:clamp(340px,52vw,620px);background:#081118}
+.world-canvas-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.world-canvas-wrap canvas:active{cursor:grabbing}
+.world-map-overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,10,14,.72);color:var(--gold-light);font-size:13px}
+.world-map-hint{position:absolute;bottom:15px;right:18px;color:#a6b5b6;font-size:9px;letter-spacing:.18em;pointer-events:none}
+.world-map-legend{display:flex;gap:22px;flex-wrap:wrap;padding:13px 20px;color:var(--muted);font-size:10px}
+.world-map-legend span{display:flex;align-items:center;gap:7px}.world-map-legend i{display:inline-block;width:9px;height:9px;border-radius:2px}
+.legend-selected{background:#bd9558}.legend-country{background:#78939b}
+.world-results{padding:30px 0 58px}
+.world-empty{padding:32px 0 20px}.world-empty h2,.world-country-title h2{font:34px Georgia,serif;font-weight:400;color:var(--gold-light);margin:10px 0}
+.world-empty p{color:var(--muted);line-height:1.7;max-width:650px}
+.world-country-title{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.world-country-code{font-size:12px;letter-spacing:.15em;color:var(--gold);border:1px solid var(--line);padding:8px 12px}
+.world-counts{display:flex;gap:12px;padding:20px 0}
+.world-counts div{min-width:160px;padding:15px 18px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:4px}
+.world-counts strong{font:27px Georgia,serif;color:var(--gold-light)}.world-counts span{font-size:11px;color:var(--muted)}
+.world-distillery-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:18px}
+.world-distillery-columns h3{font:23px Georgia,serif;font-weight:400;color:#e8dcc6;display:flex;align-items:center;gap:10px}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}.active-dot{background:#83b58a}.closed-dot{background:#b17c72}
+.world-distillery-card{padding:17px 18px;margin:12px 0;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel-2),var(--panel));border-radius:5px}
+.world-distillery-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.world-distillery-top h4{font:19px Georgia,serif;color:var(--gold-light);margin:0 0 13px}.world-distillery-top span{font-size:10px;color:var(--muted);text-align:right}
+.world-distillation{display:flex;flex-direction:column;gap:4px;padding:9px 0;border-top:1px solid rgba(57,51,41,.65)}
+.world-distillation span{font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}.world-distillation strong{font-size:12px;font-weight:500;color:var(--text);line-height:1.5}
+.world-distillery-card p{font-size:12px;color:var(--muted);line-height:1.6}.world-distillery-card>a{font-size:10px;color:var(--gold)}
+.world-no-data{padding:16px;border:1px dashed var(--line);color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:680px){.world-map-head{align-items:flex-start;flex-direction:column}.world-map-actions{width:100%;justify-content:flex-end}.world-distillery-columns{grid-template-columns:1fr;gap:8px}.world-counts div{min-width:0;flex:1}.world-map-legend{gap:12px}.world-canvas-wrap{height:420px}}
