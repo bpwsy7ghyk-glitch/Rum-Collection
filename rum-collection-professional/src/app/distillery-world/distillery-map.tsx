@@ -14,6 +14,7 @@ export type MapDistillery = {
   distillation_types: string[];
   latitude: number | null;
   longitude: number | null;
+  coordinate_precision?: string | null;
 };
 
 function MapController({ focus, onZoom }: {
@@ -92,7 +93,8 @@ export default function DistilleryMap({
           radius={7}
           pathOptions={{
             color: "#211b12",
-            weight: 2,
+            weight: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? 2.5 : 2,
+            dashArray: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? "3 3" : undefined,
             fillColor: d.status === "active" ? "#e0a83f" : "#b86f64",
             fillOpacity: 0.96,
           }}
@@ -101,7 +103,7 @@ export default function DistilleryMap({
           <Popup>
             <div className="distillery-map-popup">
               <strong><Link href={`/distillery-world/${d.id}`}>{d.name}</Link></strong>
-              <span>{d.country_name} · {d.status === "active" ? "Active" : "Closed"}</span>
+              <span>{d.country_name} · {d.status === "active" ? "Active" : "Closed"} · {d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? "Approximate city location" : "Facility location"}</span>
               {d.distillation_types.length > 0 && <small>{d.distillation_types.join(" · ")}</small>}
             </div>
           </Popup>
