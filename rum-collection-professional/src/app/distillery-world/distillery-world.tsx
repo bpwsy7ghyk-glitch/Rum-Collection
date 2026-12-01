@@ -1,181 +1,36 @@
 "use client";
-
-import { useCallback, useEffect, useRef, useState } from "react";
-
-type Distillery = {
-  id: string; name: string; country_code: string; country_name: string; status: "active" | "closed";
-  distillation_types: string[]; raw_material: string | null; location: string | null; notes: string | null;
-  source_url: string | null; source_name: string | null; source_checked_at: string | null;
-};
-type Arc = number[][];
-type Geometry = { type: string; arcs?: number[][] | number[][][]; properties?: { name?: string }; id?: string | number };
-type Topology = { type: "Topology"; transform: { scale: [number, number]; translate: [number, number] }; arcs: Arc[]; objects: { countries: { geometries: Geometry[] } } };
-
-const COUNTRY_CODES: Record<string, string> = {
-  Barbados:"BRB",Jamaica:"JAM",Guyana:"GUY","Trinidad and Tobago":"TTO", "Saint Lucia":"LCA",
-  Belize:"BLZ","Antigua and Barbuda":"ATG",Grenada:"GRD",Haiti:"HTI",Martinique:"MTQ"
-};
-
-function decodeArc(index: number, topology: Topology, cache: Map<number, [number,number][]>) {
-  const key = index < 0 ? ~index : index;
-  if (!cache.has(key)) {
-    let x = 0, y = 0;
-    const points = topology.arcs[key].map(([dx,dy]) => {
-      x += dx; y += dy;
-      return [x * topology.transform.scale[0] + topology.transform.translate[0], y * topology.transform.scale[1] + topology.transform.translate[1]] as [number,number];
-    });
-    cache.set(key, points);
-  }
-  const points = cache.get(key)!;
-  return index < 0 ? [...points].reverse() : points;
+import {useEffect,useRef,useState} from "react";
+type D={id:string;name:string;country_code:string;country_name:string;status:"active"|"closed";distillation_types:string[];raw_material:string|null;location:string|null;notes:string|null;source_url:string|null;source_name:string|null};
+type F={properties:Record<string,string>;geometry:{type:string;coordinates:any}};
+const URL="https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson";
+const code=(f:F)=>f.properties.ISO3166_1_Alpha_3||f.properties.ISO_A3||f.properties.ADM0_A3||"";
+const name=(f:F)=>f.properties.name||f.properties.ADMIN||f.properties.NAME||"Country";
+const polys=(f:F)=>f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.type==="MultiPolygon"?f.geometry.coordinates:[];
+function contains(f:F,p:[number,number]){return polys(f).some((poly:any[])=>{const r=poly[0] as [number,number][];let inside=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[a,b]=r[j];if((y>p[1])!==(b>p[1])&&p[0]<(a-x)*(p[1]-y)/((b-y)||1e-9)+x)inside=!inside;}return inside;});}
+export default function DistilleryWorld({distilleries}:{distilleries:D[]}){
+ const canvas=useRef<HTMLCanvasElement>(null),geo=useRef<F[]>([]),view=useRef({lon:-20,lat:15,zoom:1}),drag=useRef<any>(null),pinch=useRef<number|null>(null),selectedRef=useRef("");
+ const [selected,setSelected]=useState<{code:string;name:string}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(false),[zoom,setZoomValue]=useState(1);
+ const zoomTo=(v:number)=>{view.current.zoom=Math.max(.85,Math.min(3.4,v));setZoomValue(view.current.zoom);};
+ useEffect(()=>{let live=true;fetch(URL).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{if(live){geo.current=d.features;setLoading(false);}}).catch(()=>{if(live){setError(true);setLoading(false);}});return()=>{live=false};},[]);
+ useEffect(()=>{const c=canvas.current;if(!c)return;const ctx=c.getContext("2d");if(!ctx)return;let raf=0;
+ const draw=()=>{const rect=c.getBoundingClientRect(),w=rect.width,h=rect.height,dpr=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=w*dpr;c.height=h*dpr;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const {lon,lat,zoom:z}=view.current,R=Math.min(w*.43,h*.83)*z,cx=w/2,cy=h/2;
+ const bg=ctx.createRadialGradient(cx-R*.25,cy-R*.35,1,cx,cy,R*1.5);bg.addColorStop(0,"#183744");bg.addColorStop(1,"#071016");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();ctx.fillStyle="#17323c";ctx.fillRect(cx-R,cy-R,2*R,2*R);
+ const project=(p:[number,number])=>{const l=(p[0]-lon)*Math.PI/180,ph=p[1]*Math.PI/180,p0=lat*Math.PI/180,vis=Math.sin(p0)*Math.sin(ph)+Math.cos(p0)*Math.cos(ph)*Math.cos(l);return [cx+R*Math.cos(ph)*Math.sin(l),cy-R*(Math.cos(p0)*Math.sin(ph)-Math.sin(p0)*Math.cos(ph)*Math.cos(l)),vis] as const;};
+ for(const f of geo.current){ctx.beginPath();for(const poly of polys(f)){for(const ring of poly){let prev=false;for(const point of ring as [number,number][]){const [x,y,v]=project(point);if(v>0){if(!prev)ctx.moveTo(x,y);else ctx.lineTo(x,y);}prev=v>0;}}}const active=selectedRef.current&&code(f)===selectedRef.current;ctx.fillStyle=active?"#bd9558":"#2c4a53";ctx.strokeStyle=active?"#f1d39a":"#78939b";ctx.lineWidth=active?1.3:.55;ctx.fill();ctx.stroke();}
+ ctx.restore();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle="rgba(218,187,132,.65)";ctx.lineWidth=1;ctx.stroke();raf=requestAnimationFrame(draw);};draw();const resize=()=>{cancelAnimationFrame(raf);draw()};window.addEventListener("resize",resize);return()=>{cancelAnimationFrame(raf);window.removeEventListener("resize",resize)};},[]);
+ const pick=(x:number,y:number)=>{const c=canvas.current;if(!c||!geo.current.length)return;const r=c.getBoundingClientRect(),px=x-r.left-r.width/2,py=y-r.top-r.height/2,R=Math.min(r.width*.43,r.height*.83)*view.current.zoom;if(px*px+py*py>R*R)return;const nx=px/R,ny=-py/R,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),p0=view.current.lat*Math.PI/180,l0=view.current.lon*Math.PI/180;const lat=Math.asin(ny*Math.cos(p0)+nz*Math.sin(p0)),lon=l0+Math.atan2(nx,nz*Math.cos(p0)-ny*Math.sin(p0));const point:[number,number]=[((lon*180/Math.PI+540)%360)-180,lat*180/Math.PI];const f=geo.current.find(f=>contains(f,point));if(f){const c=code(f);selectedRef.current=c;setSelected({code:c,name:name(f)});}};
+ const wheel=(e:React.WheelEvent)=>{e.preventDefault();zoomTo(view.current.zoom*(e.deltaY<0?1.12:.89));};
+ const pointerDown=(e:React.PointerEvent<HTMLCanvasElement>)=>{if(e.pointerType==="touch")return;drag.current={x:e.clientX,y:e.clientY,lon:view.current.lon,lat:view.current.lat};e.currentTarget.setPointerCapture(e.pointerId);};
+ const pointerMove=(e:React.PointerEvent<HTMLCanvasElement>)=>{if(!drag.current)return;const r=e.currentTarget.getBoundingClientRect(),d=drag.current;view.current.lon=d.lon-(e.clientX-d.x)/r.width*360/view.current.zoom;view.current.lat=Math.max(-85,Math.min(85,d.lat+(e.clientY-d.y)/r.height*180/view.current.zoom));};
+ const pointerUp=(e:React.PointerEvent<HTMLCanvasElement>)=>{if(!drag.current)return;const d=drag.current,m=Math.hypot(e.clientX-d.x,e.clientY-d.y);drag.current=null;if(m<6)pick(e.clientX,e.clientY);};
+ const touchStart=(e:React.TouchEvent<HTMLCanvasElement>)=>{if(e.touches.length===1)drag.current={x:e.touches[0].clientX,y:e.touches[0].clientY,lon:view.current.lon,lat:view.current.lat};if(e.touches.length===2){drag.current=null;pinch.current=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}};
+ const touchMove=(e:React.TouchEvent<HTMLCanvasElement>)=>{e.preventDefault();if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch.current)zoomTo(view.current.zoom*d/pinch.current);pinch.current=d;}else if(e.touches.length===1&&drag.current){const r=e.currentTarget.getBoundingClientRect(),d=drag.current;view.current.lon=d.lon-(e.touches[0].clientX-d.x)/r.width*360/view.current.zoom;view.current.lat=Math.max(-85,Math.min(85,d.lat+(e.touches[0].clientY-d.y)/r.height*180/view.current.zoom));}};
+ const active=selected?distilleries.filter(d=>d.country_code===selected.code&&d.status==="active"):[],closed=selected?distilleries.filter(d=>d.country_code===selected.code&&d.status==="closed"):[];
+ const reset=()=>{view.current={lon:-20,lat:15,zoom:1};zoomTo(1);selectedRef.current="";setSelected(null);};
+ return <main className="shell world-shell"><header className="topbar"><a className="brand" href="/">RUM COLLECTION</a><nav className="nav"><a href="/catalogue">Catalogue</a><a href="/distillery-world" aria-current="page">Distillery World</a><a href="/login">Sign in</a></nav></header>
+ <section className="world-intro"><div className="kicker">The geography of rum</div><h1>Distillery World.</h1><p className="lead">Explore rum-producing regions, discover active and historic distilleries, and compare their distillation traditions.</p></section>
+ <section className="world-map-card"><div className="world-map-head"><div><span className="kicker">Interactive globe</span><p>Drag to rotate · Scroll or pinch to zoom · Select a country</p></div><div className="world-map-actions"><button onClick={()=>zoomTo(view.current.zoom/1.18)}>−</button><span>{Math.round(zoom*100)}%</span><button onClick={()=>zoomTo(view.current.zoom*1.18)}>+</button><button onClick={reset}>Reset</button></div></div>
+ <div className="world-canvas-wrap"><canvas ref={canvas} aria-label="Interactive globe showing country boundaries" onWheel={wheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>drag.current=null} onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={()=>{drag.current=null;pinch.current=null;}}/>{loading&&<div className="world-map-overlay">Loading world map…</div>}{error&&<div className="world-map-overlay">Map data unavailable. Check your connection and reload.</div>}<span className="world-map-hint">360° WORLD VIEW</span></div><div className="world-map-legend"><span><i className="legend-selected"/> Selected country</span><span><i className="legend-country"/> National borders</span><span>Zoom {zoom.toFixed(1)}×</span></div></section>
+ <section className="world-results" aria-live="polite">{!selected?<div className="world-empty"><span className="kicker">Select a country on the globe</span><h2>Discover its distilleries.</h2><p>Choose a country to load active and closed distilleries and the still types used in production.</p></div>:<><div className="world-country-title"><div><span className="kicker">Selected country</span><h2>{selected.name}</h2></div><span className="world-country-code">{selected.code}</span></div><div className="world-counts"><div><strong>{active.length}</strong><span>Active distilleries</span></div><div><strong>{closed.length}</strong><span>Closed distilleries</span></div></div><div className="world-distillery-columns"><section><h3><i className="status-dot active-dot"/> Active distilleries</h3>{active.length?active.map(d=><Card key={d.id} d={d}/>):<p className="world-no-data">No entries currently verified for this country.</p>}</section><section><h3><i className="status-dot closed-dot"/> Closed distilleries</h3>{closed.length?closed.map(d=><Card key={d.id} d={d}/>):<p className="world-no-data">No historic closed distilleries recorded.</p>}</section></div></>}</section><footer className="footer">RUM COLLECTION · Distillery directory · Entries are progressively researched and verified.</footer></main>;
 }
-function geometryRings(geometry: Geometry, topology: Topology, cache: Map<number,[number,number][]>): [number,number][][] {
-  if (!geometry.arcs) return [];
-  const polygons = geometry.type === "Polygon" ? [geometry.arcs as number[][]] : geometry.type === "MultiPolygon" ? geometry.arcs as number[][][] : [];
-  return polygons.flatMap(poly => poly.map(ring => ring.flatMap((arcIndex, i) => {
-    const pts = decodeArc(arcIndex, topology, cache);
-    return i ? pts.slice(1) : pts;
-  })));
-}
-function project(lon:number, lat:number, width:number, height:number, rotation:number, tilt:number, zoom:number) {
-  const lambda=(lon+rotation)*Math.PI/180, phi=lat*Math.PI/180, beta=tilt*Math.PI/180;
-  const x=Math.cos(phi)*Math.sin(lambda);
-  const y=Math.sin(phi)*Math.cos(beta)-Math.cos(phi)*Math.cos(lambda)*Math.sin(beta);
-  const z=Math.sin(phi)*Math.sin(beta)+Math.cos(phi)*Math.cos(lambda)*Math.cos(beta);
-  const radius=Math.min(width,height)*.43*zoom;
-  return {x:width/2+radius*x,y:height/2-radius*y,z};
-}
-function inside(point:[number,number], polygon:{x:number,y:number,z:number}[]) {
-  let hit=false;
-  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
-    const a=polygon[i],b=polygon[j];
-    if((a.y>point[1]) !== (b.y>point[1]) && point[0] < (b.x-a.x)*(point[1]-a.y)/(b.y-a.y)+a.x) hit=!hit;
-  }
-  return hit;
-}
-
-export default function DistilleryWorld() {
-  const canvasRef=useRef<HTMLCanvasElement>(null);
-  const wrapperRef=useRef<HTMLDivElement>(null);
-  const topologyRef=useRef<Topology|null>(null);
-  const cacheRef=useRef(new Map<number,[number,number][]>());
-  const viewRef=useRef({rotation:0,tilt:0,zoom:1});
-  const dragging=useRef(false);
-  const last=useRef({x:0,y:0});
-  const pinch=useRef(0);
-  const [ready,setReady]=useState(false);
-  const [error,setError]=useState("");
-  const [selected,setSelected]=useState<{name:string;code:string}|null>(null);
-  const [distilleries,setDistilleries]=useState<Distillery[]>([]);
-  const [loading,setLoading]=useState(false);
-  const [dataError,setDataError]=useState("");
-  const [zoom,setZoom]=useState(1);
-  const draw=useCallback(()=>{
-    const canvas=canvasRef.current,topology=topologyRef.current;
-    if(!canvas||!topology)return;
-    const ctx=canvas.getContext("2d");if(!ctx)return;
-    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const w=rect.width,h=rect.height,{rotation,tilt,zoom}=viewRef.current;
-    ctx.clearRect(0,0,w,h);
-    const grad=ctx.createRadialGradient(w*.5,h*.45,10,w*.5,h*.5,Math.max(w,h)*.6);
-    grad.addColorStop(0,"#1b2930");grad.addColorStop(1,"#080e12");ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
-    const radius=Math.min(w,h)*.43*zoom;
-    ctx.beginPath();ctx.arc(w/2,h/2,radius,0,Math.PI*2);ctx.fillStyle="#0d2932";ctx.fill();
-    ctx.save();ctx.beginPath();ctx.arc(w/2,h/2,radius,0,Math.PI*2);ctx.clip();
-    ctx.strokeStyle="rgba(180,205,195,.12)";ctx.lineWidth=.7;
-    for(let lon=-180;lon<180;lon+=30){ctx.beginPath();for(let lat=-88;lat<=88;lat+=2){const p=project(lon,lat,w,h,rotation,tilt,zoom);if(p.z>=0){if(lat===-88)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}}ctx.stroke();}
-    for(let lat=-60;lat<=60;lat+=30){ctx.beginPath();for(let lon=-180;lon<=180;lon+=2){const p=project(lon,lat,w,h,rotation,tilt,zoom);if(p.z>=0){if(lon===-180)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}}ctx.stroke();}
-    const countries=topology.objects.countries.geometries;
-    for(const country of countries){
-      const name=country.properties?.name??"";
-      const code=COUNTRY_CODES[name];
-      const chosen=selected?.name===name;
-      const rings=geometryRings(country,topology,cacheRef.current);
-      for(const ring of rings){
-        const projected=ring.map(([lon,lat])=>project(lon,lat,w,h,rotation,tilt,zoom));
-        ctx.beginPath();let started=false;
-        for(const p of projected){if(p.z>=0){if(!started){ctx.moveTo(p.x,p.y);started=true;}else ctx.lineTo(p.x,p.y);}else started=false;}
-        if(started)ctx.closePath();
-        if(chosen){ctx.fillStyle="rgba(198,163,106,.5)";ctx.fill();ctx.strokeStyle="#f0cb85";ctx.lineWidth=1.5;ctx.stroke();}
-        else {ctx.fillStyle=code?"rgba(118,151,137,.12)":"rgba(94,116,117,.08)";ctx.fill();ctx.strokeStyle="rgba(194,205,190,.42)";ctx.lineWidth=.65;ctx.stroke();}
-      }
-    }
-    ctx.restore();
-    ctx.beginPath();ctx.arc(w/2,h/2,radius,0,Math.PI*2);ctx.strokeStyle="rgba(204,174,119,.6)";ctx.lineWidth=1;ctx.stroke();
-    const shine=ctx.createRadialGradient(w*.34,h*.3,2,w*.5,h*.5,radius*1.2);shine.addColorStop(0,"rgba(255,255,255,.10)");shine.addColorStop(1,"rgba(0,0,0,.22)");ctx.fillStyle=shine;ctx.beginPath();ctx.arc(w/2,h/2,radius,0,Math.PI*2);ctx.fill();
-  },[selected]);
-  useEffect(()=>{
-    let cancelled=false;
-    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(r=>{if(!r.ok)throw new Error("Mappa geografica non disponibile");return r.json();}).then(data=>{
-      if(cancelled)return;topologyRef.current=data as Topology;setReady(true);
-    }).catch(e=>setError(e.message||"Impossibile caricare la mappa."));
-    return()=>{cancelled=true;};
-  },[]);
-  useEffect(()=>{if(!ready)return;draw();const observer=new ResizeObserver(draw);if(wrapperRef.current)observer.observe(wrapperRef.current);return()=>observer.disconnect();},[ready,draw]);
-  useEffect(()=>{
-    if(!selected){setDistilleries([]);return;}
-    let cancelled=false;setLoading(true);setDataError("");
-    const {createBrowserClient}=require("@supabase/ssr");
-    const supabase=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-    supabase.from("distilleries").select("*").eq("country_code",selected.code).order("name").then(({data,error}:{data:Distillery[]|null,error:Error|null})=>{
-      if(cancelled)return;if(error)setDataError("Non è stato possibile caricare le distillerie.");else setDistilleries(data??[]);setLoading(false);
-    });
-    return()=>{cancelled=true;};
-  },[selected]);
-  const chooseCountry=(x:number,y:number)=>{
-    const topology=topologyRef.current,canvas=canvasRef.current;if(!topology||!canvas)return;
-    const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,{rotation,tilt,zoom}=viewRef.current;
-    const cx=x-rect.left,cy=y-rect.top,dx=(cx-w/2)/(Math.min(w,h)*.43*zoom),dy=-(cy-h/2)/(Math.min(w,h)*.43*zoom);
-    if(dx*dx+dy*dy>1)return;
-    const z=Math.sqrt(Math.max(0,1-dx*dx-dy*dy)),beta=tilt*Math.PI/180;
-    const yy=dy*Math.cos(beta)+z*Math.sin(beta),zz=z*Math.cos(beta)-dy*Math.sin(beta);
-    const lat=Math.asin(Math.max(-1,Math.min(1,yy)))*180/Math.PI;
-    const lon=(Math.atan2(dx,zz)*180/Math.PI-rotation+540)%360-180;
-    for(const country of topology.objects.countries.geometries){
-      const name=country.properties?.name??"",code=COUNTRY_CODES[name];if(!code)continue;
-      const rings=geometryRings(country,topology,cacheRef.current);
-      if(rings.some(r=>inside([lon,lat],r.map(([a,b])=>project(a,b,w,h,rotation,tilt,zoom))))){setSelected({name,code});return;}
-    }
-  };
-  const pointerDown=(e:React.PointerEvent<HTMLCanvasElement>)=>{if(e.pointerType==="touch"&&e.isPrimary===false)return;dragging.current=true;last.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);};
-  const pointerMove=(e:React.PointerEvent<HTMLCanvasElement>)=>{if(!dragging.current)return;const dx=e.clientX-last.current.x,dy=e.clientY-last.current.y;last.current={x:e.clientX,y:e.clientY};viewRef.current.rotation+=dx*.45;viewRef.current.tilt=Math.max(-80,Math.min(80,viewRef.current.tilt+dy*.35));draw();};
-  const pointerUp=(e:React.PointerEvent<HTMLCanvasElement>)=>{if(!dragging.current)return;const moved=Math.hypot(e.clientX-last.current.x,e.clientY-last.current.y);dragging.current=false;if(moved<4)chooseCountry(e.clientX,e.clientY);};
-  const wheel=(e:React.WheelEvent<HTMLCanvasElement>)=>{e.preventDefault();viewRef.current.zoom=Math.max(.8,Math.min(3.5,viewRef.current.zoom*Math.exp(-e.deltaY*.001)));setZoom(viewRef.current.zoom);draw();};
-  const setZoomBy=(factor:number)=>{viewRef.current.zoom=Math.max(.8,Math.min(3.5,viewRef.current.zoom*factor));setZoom(viewRef.current.zoom);draw();};
-  const active=distilleries.filter(d=>d.status==="active"),closed=distilleries.filter(d=>d.status==="closed");
-  return <main className="shell world-shell">
-    <header className="topbar"><a className="brand" href="/">RUM COLLECTION</a><nav className="nav"><a href="/catalogue">Catalogue</a><a href="/distillery-world" aria-current="page">Distillery World</a><a href="/login">Sign in</a></nav></header>
-    <section className="world-intro"><div className="kicker">The geography of rum</div><h1>Distillery World.</h1><p className="lead">Explore the world’s rum-producing countries, discover their distilleries and compare traditional production methods.</p></section>
-    <section className="world-map-section">
-      <div className="world-map-heading"><div><span className="kicker">Interactive globe</span><h2>Explore the Earth</h2></div><div className="world-zoom"><button onClick={()=>setZoomBy(1/1.2)} aria-label="Zoom out">−</button><span>{Math.round(zoom*100)}%</span><button onClick={()=>setZoomBy(1.2)} aria-label="Zoom in">+</button><button onClick={()=>{viewRef.current={rotation:0,tilt:0,zoom:1};setZoom(1);draw();}} aria-label="Reset globe">Reset</button></div></div>
-      <div className="world-globe" ref={wrapperRef}>
-        {error?<div className="world-map-error">{error}</div>:!ready?<div className="world-map-loading">Loading world map…</div>:<canvas ref={canvasRef} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={()=>dragging.current=false} onWheel={wheel} aria-label="Interactive rotatable globe. Drag to rotate, scroll or pinch to zoom, click a country to select it."/>}
-        <div className="world-map-hint">DRAG TO ROTATE · SCROLL TO ZOOM · SELECT A COUNTRY</div>
-      </div>
-      <p className="world-map-caption">Move freely around the globe. Country borders are outlined; select a country to explore its distilleries.</p>
-    </section>
-    <section className="world-results" aria-live="polite">
-      {!selected?<div className="world-empty"><span className="kicker">Select a country</span><h2>Where shall we explore?</h2><p>Choose a country on the globe to load its active and closed rum distilleries.</p></div>:<>
-        <div className="world-country-title"><div><span className="kicker">Selected country</span><h2>{selected.name}</h2></div><button onClick={()=>setSelected(null)}>Clear selection</button></div>
-        {loading?<p className="world-loading">Loading distillery directory…</p>:dataError?<p className="world-loading">{dataError}</p>:<>
-          <div className="world-counts"><span>{distilleries.length} distilleries listed</span><span>{active.length} active · {closed.length} closed</span></div>
-          {distilleries.length===0?<div className="world-empty"><h3>No distilleries in the directory yet</h3><p>The country is selectable on the globe. Its directory will appear as verified records are added.</p></div>:<>
-            <div className="world-group"><div className="world-group-heading"><h3>Active distilleries</h3><span>{active.length}</span></div>{active.length?active.map(d=><DistilleryCard key={d.id} item={d}/>):<p className="world-no-items">No active distilleries recorded.</p>}</div>
-            <div className="world-group"><div className="world-group-heading"><h3>Closed distilleries</h3><span>{closed.length}</span></div>{closed.length?closed.map(d=><DistilleryCard key={d.id} item={d}/>):<p className="world-no-items">No closed distilleries recorded.</p>}</div>
-          </>}
-        </>}
-      </>}
-    </section>
-    <footer className="footer">RUM COLLECTION · DISTILLERY WORLD · Directory records are progressively researched and verified.</footer>
-  </main>;
-}
-function DistilleryCard({item}:{item:Distillery}){
-  return <article className="distillery-card">
-    <div className="distillery-card-head"><div><h4>{item.name}</h4><p>{[item.location,item.country_name].filter(Boolean).join(" · ")}</p></div><span className={item.status==="active"?"status-active":"status-closed"}>{item.status==="active"?"Active":"Closed"}</span></div>
-    <div className="distillery-facts"><div><span>Distillation type</span><strong>{item.distillation_types?.length?item.distillation_types.join(" · "):"Not yet verified"}</strong></div>{item.raw_material&&<div><span>Raw material</span><strong>{item.raw_material}</strong></div>}</div>
-    {item.notes&&<p className="distillery-notes">{item.notes}</p>}
-    {item.source_url&&<a className="distillery-source" href={item.source_url} target="_blank" rel="noreferrer">Source: {item.source_name??"Reference"} ↗</a>}
-  </article>;
-}
+function Card({d}:{d:D}){return <article className="world-distillery-card"><div className="world-distillery-top"><h4>{d.name}</h4>{d.location&&<span>{d.location}</span>}</div><div className="world-distillation"><span>Distillation type</span><strong>{d.distillation_types.length?d.distillation_types.join(" · "):"Not yet verified"}</strong></div>{d.raw_material&&<div className="world-distillation"><span>Raw material</span><strong>{d.raw_material}</strong></div>}{d.notes&&<p>{d.notes}</p>}{d.source_url&&<a href={d.source_url} target="_blank" rel="noreferrer">Source: {d.source_name??"Reference"} ↗</a>}</article>}
