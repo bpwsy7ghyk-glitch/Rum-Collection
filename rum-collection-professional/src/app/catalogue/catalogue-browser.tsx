@@ -25,6 +25,11 @@ const LABELS: Record<string, string> = {
 };
 const PRIORITY = ["nose", "palate", "finish", "colour", "aroma", "mash_bill", "fermentation", "distillation", "still_type", "cask_type", "maturation", "ageing", "rarity", "significance", "outturn", "edition_size", "market_value", "investment_potential"];
 
+function rumxIdFromSlug(slug: string) {
+  const match = slug.match(/(?:^|-)rx(\d+)(?:$|-)/i);
+  return match ? `RX${match[1]}` : null;
+}
+
 function labelFor(key: string) {
   return LABELS[key.toLowerCase()] ?? key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
@@ -91,6 +96,7 @@ export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
           <div className="detail-tags">{selected.vintage_year && <span>Vintage {selected.vintage_year}</span>}{selected.age_statement && <span>{selected.age_statement}</span>}{selected.abv != null && <span>{selected.abv}% ABV</span>}</div>
         </header>
         <section className="detail-specs" aria-label="Bottle specifications">
+          <div><span>RumX ID</span><strong>{rumxIdFromSlug(selected.slug) ? <a href={`https://www.rumx.com/en/rums/${rumxIdFromSlug(selected.slug)!.slice(2)}/`} target="_blank" rel="noreferrer">{rumxIdFromSlug(selected.slug)} ↗</a> : "—"}</strong></div>
           <div><span>Vintage</span><strong>{selected.vintage_year ?? "—"}</strong></div>
           <div><span>Age statement</span><strong>{selected.age_statement ?? "—"}</strong></div>
           <div><span>Alcohol</span><strong>{selected.abv != null ? `${selected.abv}%` : "—"}</strong></div>
