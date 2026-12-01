@@ -27,7 +27,8 @@ export default async function CataloguePage() {
       <header className="topbar">
         <a className="brand" href="/">RUM COLLECTION</a>
         <nav className="nav" aria-label="Main navigation">
-          <a href="/catalogue" aria-current="page">Catalogue</a>\n          <a href="/distillery-world">Distillery World</a>
+          <a href="/catalogue" aria-current="page">Catalogue</a>
+          <a href="/distillery-world">Distillery World</a>\n          <a href="/distillery-world">Distillery World</a>
           <a href="/login">Sign in</a>
         </nav>
       </header>
