@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, Popup, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import type { LatLngExpression } from "leaflet";
+import Link from "next/link";
 
 export type MapDistillery = {
   id: string;
@@ -77,7 +78,7 @@ export default function DistilleryMap({
         >
           <Popup>
             <div className="distillery-map-popup">
-              <strong>{d.name}</strong>
+              <strong><Link href={`/distillery-world/${d.id}`}>{d.name}</Link></strong>
               <span>{d.country_name} · {d.status === "active" ? "Active" : "Closed"}</span>
               {d.distillation_types.length > 0 && <small>{d.distillation_types.join(" · ")}</small>}
             </div>
