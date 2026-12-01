@@ -33,7 +33,7 @@ export default function DistilleryWorld({distilleries,bottles}:{distilleries:D[]
  const active=selected?distilleries.filter(d=>d.country_code===selected.code&&d.status==="active"):[],closed=selected?distilleries.filter(d=>d.country_code===selected.code&&d.status==="closed"):[];
  const selectedBottles=selected?bottles.filter(b=>countryCode(b.country)===selected.code):[];
 
- const selectedBottles=selected?bottles.filter(b=>countryCode(b.country)===selected.code):[];
+
  const reset=()=>{view.current={lon:-20,lat:15,zoom:1};zoomTo(1);selectedRef.current="";setSelected(null);};
  return <main className="shell world-shell"><header className="topbar"><a className="brand" href="/">RUM COLLECTION</a><nav className="nav"><a href="/catalogue">Catalogue</a><a href="/distillery-world" aria-current="page">Distillery World</a><a href="/login">Sign in</a></nav></header>
  <section className="world-intro"><div className="kicker">The geography of rum</div><h1>Distillery World.</h1><p className="lead">Explore rum-producing regions, discover active and historic distilleries, and compare their distillation traditions.</p></section>
