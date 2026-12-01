@@ -67,6 +67,8 @@ export default function DistilleryWorld({ distilleries, bottles }: { distillerie
   const visibleDistilleries = mode === "mine"
     ? distilleries.filter((d) => ownedCodes.includes(d.country_code))
     : distilleries;
+  const visibleMappedCount = visibleDistilleries.filter((d) => d.latitude !== null && d.longitude !== null).length;
+  const visibleWithoutCoordinates = visibleDistilleries.length - visibleMappedCount;
 
   const onZoom = useCallback((value: number) => setZoom(value), []);
   const selectCountry = (code: string) => {
@@ -113,7 +115,7 @@ export default function DistilleryWorld({ distilleries, bottles }: { distillerie
         <div className="world-map-head">
           <div>
             <span className="kicker">Interactive world map</span>
-            <p>Zoom in to street level · Drag to move · Select a distillery marker</p>
+            <p>Zoom in to street level · Drag to move · Select a distillery marker. Only sourced coordinates appear as markers.</p>
           </div>
           <div className="world-map-actions">
             <span className="world-zoom-level">Zoom {zoom.toFixed(1)}</span>
@@ -127,6 +129,9 @@ export default function DistilleryWorld({ distilleries, bottles }: { distillerie
             <option value="">Select country…</option>
             {countryOptions.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
           </select>
+          <div className="world-map-data-count" aria-live="polite">
+            {visibleMappedCount} of {visibleDistilleries.length} distilleries mapped · {visibleWithoutCoordinates} without coordinates
+          </div>
           <div className="world-filter-options">
             <button type="button" className={mode === "all" ? "selected" : ""} onClick={() => setMode("all")}>All distilleries</button>
             <button type="button" className={mode === "mine" ? "selected" : ""} onClick={() => setMode("mine")}>My bottles <b>{bottles.length}</b></button>
