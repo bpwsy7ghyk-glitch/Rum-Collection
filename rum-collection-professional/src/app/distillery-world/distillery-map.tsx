@@ -21,15 +21,26 @@ function MapController({ focus, onZoom }: {
   onZoom: (zoom: number) => void;
 }) {
   const map = useMap();
+
+  // Move only when an explicit focus request changes; ordinary React renders
+  // (including marker/filter updates) must never reset the user's map position.
   useEffect(() => {
-    if (focus) map.flyTo([focus.lat, focus.lng], focus.zoom, { duration: 1.1 });
-  }, [focus, map]);
+    if (focus) {
+      map.flyTo([focus.lat, focus.lng], focus.zoom, {
+        animate: true,
+        duration: 0.85,
+        easeLinearity: 0.25,
+      });
+    }
+  }, [focus?.token, map]);
+
   useEffect(() => {
     const update = () => onZoom(map.getZoom());
     map.on("zoomend", update);
     update();
     return () => { map.off("zoomend", update); };
   }, [map, onZoom]);
+
   return null;
 }
 
@@ -43,23 +54,34 @@ export default function DistilleryMap({
 }) {
   const center: LatLngExpression = [17, -18];
   const mapped = distilleries.filter((d) => d.latitude !== null && d.longitude !== null);
+
   return (
     <MapContainer
       center={center}
       zoom={2}
       minZoom={2}
       maxZoom={19}
+      zoomSnap={0.25}
+      zoomDelta={0.5}
+      wheelPxPerZoomLevel={100}
       scrollWheelZoom
+      zoomAnimation
+      fadeAnimation
+      markerZoomAnimation
+      inertia
+      inertiaDeceleration={3000}
       zoomControl={false}
-      worldCopyJump
+      worldCopyJump={false}
       preferCanvas
       className="distillery-leaflet-map"
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Tiles style by <a href="https://www.hotosm.org/">Humanitarian OpenStreetMap Team</a>'
+        url="https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
         maxZoom={19}
-        subdomains="abc"
+        keepBuffer={4}
+        updateWhenIdle
+        updateWhenZooming={false}
       />
       <ZoomControl position="topright" />
       <MapController focus={focus} onZoom={onZoom} />
@@ -71,7 +93,7 @@ export default function DistilleryMap({
           pathOptions={{
             color: "#211b12",
             weight: 2,
-            fillColor: d.status === "active" ? "#d4a85f" : "#a77d76",
+            fillColor: d.status === "active" ? "#e0a83f" : "#b86f64",
             fillOpacity: 0.96,
           }}
           eventHandlers={{ click: () => onSelect(d) }}
