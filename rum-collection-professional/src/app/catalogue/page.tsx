@@ -25,11 +25,15 @@ export default async function CataloguePage() {
 
   return (
     <main className="shell catalogue-shell">
-      <SiteHeader active="/catalogue" />
+      <SiteHeader active="/collection" />
       <section className="catalogue-intro">
-        <div className="kicker">The international rum collector&apos;s archive</div>
+        <div className="kicker">Collection / Catalogue</div>
         <h1>Explore the catalogue.</h1>
         <p className="lead">A structured archive of releases, distilleries, origins and bottlers. Search the records and open each bottle for its complete technical, tasting and collector profile.</p>
+        <div className="actions">
+          <a className="button" href="/my-collection">My Collection</a>
+          <a className="button primary" href="/catalogue" aria-current="page">Catalogue</a>
+        </div>
       </section>
       {loadError ? (
         <div className="catalogue-empty" role="alert">
