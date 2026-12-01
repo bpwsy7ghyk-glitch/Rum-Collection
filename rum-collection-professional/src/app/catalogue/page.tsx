@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import CatalogueBrowser, { type Bottle } from "./catalogue-browser";
+import SiteHeader from "@/components/site-header";
 
 export const metadata = {
   title: "Rum Catalogue | Rum Collection",
@@ -24,14 +25,7 @@ export default async function CataloguePage() {
 
   return (
     <main className="shell catalogue-shell">
-      <header className="topbar">
-        <a className="brand" href="/">RUM COLLECTION</a>
-        <nav className="nav" aria-label="Main navigation">
-          <a href="/catalogue" aria-current="page">Catalogue</a>
-          <a href="/distillery-world">Distillery World</a>\n          <a href="/distillery-world">Distillery World</a>
-          <a href="/login">Sign in</a>
-        </nav>
-      </header>
+      <SiteHeader active="/catalogue" />
       <section className="catalogue-intro">
         <div className="kicker">The international rum collector&apos;s archive</div>
         <h1>Explore the catalogue.</h1>
