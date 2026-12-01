@@ -34,7 +34,8 @@ export default function DistilleryWorld({distilleries,bottles}:{distilleries:D[]
  const selectedBottles=selected?bottles.filter(b=>countryCode(b.country)===selected.code):[];
 
 
- const focusDistillery=(d:D)=>{if(d.latitude==null||d.longitude==null)return;selectedRef.current=d.country_code;setSelected({code:d.country_code,name:d.country_name});setSelectedDistillery(d.id);view.current.lon=d.longitude;view.current.lat=d.latitude;zoomTo(8);};\n const reset=()=>{view.current={lon:-20,lat:15,zoom:1};zoomTo(1);selectedRef.current="";setSelected(null);setSelectedDistillery(null);};
+ const focusDistillery=(d:D)=>{if(d.latitude==null||d.longitude==null)return;selectedRef.current=d.country_code;setSelected({code:d.country_code,name:d.country_name});setSelectedDistillery(d.id);view.current.lon=d.longitude;view.current.lat=d.latitude;zoomTo(8);};
+ const reset=()=>{view.current={lon:-20,lat:15,zoom:1};zoomTo(1);selectedRef.current="";setSelected(null);setSelectedDistillery(null);};
  return <main className="shell world-shell"><header className="topbar"><a className="brand" href="/">RUM COLLECTION</a><nav className="nav"><a href="/catalogue">Catalogue</a><a href="/distillery-world" aria-current="page">Distillery World</a><a href="/login">Sign in</a></nav></header>
  <section className="world-intro"><div className="kicker">The geography of rum</div><h1>Distillery World.</h1><p className="lead">Explore rum-producing regions, discover active and historic distilleries, and compare their distillation traditions.</p></section>
  <section className="world-map-card"><div className="world-map-head"><div><span className="kicker">Interactive globe</span><p>Drag to rotate · Scroll or pinch to zoom · Select a country</p></div><div className="world-map-actions"><button onClick={()=>zoomTo(view.current.zoom/1.18)}>−</button><span>{Math.round(zoom*100)}%</span><button onClick={()=>zoomTo(view.current.zoom*1.18)}>+</button><button onClick={reset}>Reset</button></div></div>
