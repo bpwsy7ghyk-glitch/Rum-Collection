@@ -7,6 +7,7 @@ import type { MapDistillery } from "./distillery-map";
 
 type D = MapDistillery & {
   location: string | null;
+  address: string | null;
   raw_material: string | null;
   notes: string | null;
   source_url: string | null;
@@ -198,7 +199,7 @@ function Card({ d, onFocus, selected }: { d: D; onFocus: (d: D) => void; selecte
     <article className={"world-distillery-card" + (selected ? " is-selected" : "")}>
       <div className="world-distillery-top">
         <h4><Link href={`/distillery-world/${d.id}`} className="world-distillery-name-link">{d.name}</Link></h4>
-        {d.location && <span>{d.location}</span>}
+        {(d.address || d.location) && <span>{d.address || d.location}</span>}
       </div>
       {d.latitude !== null && d.longitude !== null && (
         <button type="button" className="world-focus-button" onClick={() => onFocus(d)}>Zoom to distillery ↗</button>
