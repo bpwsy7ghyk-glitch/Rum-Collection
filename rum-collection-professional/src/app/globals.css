@@ -196,3 +196,58 @@ h1 { font: clamp(42px, 7vw, 76px)/1.02 Georgia, serif; margin:18px 0; font-weigh
 .world-distillery-card p{font-size:12px;color:var(--muted);line-height:1.6}.world-distillery-card>a{font-size:10px;color:var(--gold)}
 .world-no-data{padding:16px;border:1px dashed var(--line);color:var(--muted);font-size:12px;line-height:1.6}
 @media(max-width:680px){.world-map-head{align-items:flex-start;flex-direction:column}.world-map-actions{width:100%;justify-content:flex-end}.world-distillery-columns{grid-template-columns:1fr;gap:8px}.world-counts div{min-width:0;flex:1}.world-map-legend{gap:12px}.world-canvas-wrap{height:420px}}
+
+
+/* Distillery World */
+.world-intro { padding-bottom:22px; }
+.distillery-world { padding-bottom:45px; }
+.world-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:8px 0 18px; }
+.world-stats > div { display:flex; flex-direction:column; gap:6px; padding:17px 19px; border:1px solid var(--line); background:linear-gradient(145deg,#242019,#191713); }
+.world-stats strong { color:var(--gold-light); font:30px Georgia,serif; }
+.world-stats span { color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.12em; }
+.globe-frame { position:relative; overflow:hidden; padding:22px 24px 16px; border:1px solid #514431; border-radius:7px; background:radial-gradient(ellipse at 50% 48%,#182832 0,#10171b 52%,#14120f 100%); }
+.globe-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+.globe-heading h2,.country-directory-heading h2 { margin:8px 0 0; color:var(--gold-light); font:30px Georgia,serif; font-weight:400; }
+.world-reset { padding:9px 12px; color:var(--gold-light); border:1px solid #67563c; background:#1b1915; border-radius:3px; cursor:pointer; font-size:12px; }
+.world-globe { display:block; width:100%; max-height:580px; touch-action:none; user-select:none; cursor:grab; }
+.world-globe:active { cursor:grabbing; }
+.globe-instructions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px 24px; color:#a99f8e; font-size:10px; letter-spacing:.04em; }
+.globe-controls { display:flex; align-items:center; justify-content:center; gap:13px; margin:15px auto 0; color:var(--muted); font-size:11px; }
+.globe-controls button { width:32px; height:30px; border:1px solid #5c4d36; background:#201d17; color:var(--gold-light); font-size:20px; cursor:pointer; border-radius:3px; }
+.country-directory { margin-top:38px; }
+.country-directory-heading { display:flex; align-items:center; justify-content:space-between; padding-bottom:20px; border-bottom:1px solid var(--line); }
+.country-directory-heading h2 { font-size:38px; }
+.country-directory-heading p { margin:8px 0 0; color:var(--muted); font-size:13px; }
+.country-code { padding:7px 10px; border:1px solid #625239; color:var(--gold-light); font-size:11px; letter-spacing:.15em; }
+.distillery-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:22px; }
+.distillery-group { min-width:0; }
+.distillery-group > header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+.distillery-group > header h3 { margin:0; font:23px Georgia,serif; font-weight:400; color:#ead8b8; }
+.distillery-group > header span { display:grid; place-items:center; width:27px; height:27px; border:1px solid #66553a; color:var(--gold-light); font-size:11px; }
+.distillery-card { margin-bottom:10px; padding:17px 18px; border:1px solid var(--line); background:linear-gradient(145deg,#242019,#191713); border-radius:4px; }
+.distillery-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.distillery-card h4 { margin:0; color:var(--gold-light); font:19px/1.25 Georgia,serif; font-weight:400; }
+.status-pill { flex:0 0 auto; padding:4px 7px; border:1px solid #5c715a; color:#b6c9a7; font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+.status-pill.closed { border-color:#725b4b; color:#c7a58d; }
+.distillery-location { margin:7px 0 13px; color:var(--muted); font-size:11px; }
+.distillery-meta { display:grid; grid-template-columns:105px 1fr; gap:10px; padding:8px 0; border-top:1px solid rgba(57,51,41,.7); }
+.distillery-meta span { color:#a99b84; font-size:9px; text-transform:uppercase; letter-spacing:.1em; }
+.distillery-meta strong { color:#e6dfd3; font-size:12px; line-height:1.45; font-weight:500; }
+.distillery-notes { margin:9px 0 0; color:#b9af9f; font-size:12px; line-height:1.6; }
+.distillery-source { display:inline-block; margin-top:12px; color:var(--gold); font-size:10px; }
+.empty-group { color:var(--muted); padding:18px; border:1px solid var(--line); font-size:12px; }
+.world-note { margin-top:20px; padding:13px 15px; border-left:2px solid #786341; background:#1a1814; color:var(--muted); font-size:11px; line-height:1.55; }
+@media(max-width:760px) {
+ .world-stats { gap:7px; }
+ .world-stats > div { padding:12px 10px; }
+ .world-stats strong { font-size:24px; }
+ .world-stats span { font-size:8px; letter-spacing:.06em; }
+ .globe-frame { padding:16px 10px 14px; }
+ .globe-heading { padding:0 5px; }
+ .globe-heading h2 { font-size:24px; }
+ .world-globe { min-height:300px; }
+ .globe-instructions { gap:8px 13px; font-size:9px; }
+ .distillery-columns { grid-template-columns:1fr; gap:25px; }
+ .country-directory-heading h2 { font-size:32px; }
+ .distillery-meta { grid-template-columns:94px 1fr; }
+}
