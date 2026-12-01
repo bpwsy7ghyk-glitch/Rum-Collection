@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 type D={id:string;name:string;country_code:string;country_name:string;status:"active"|"closed";distillation_types:string[];raw_material:string|null;location:string|null;notes:string|null;source_url:string|null;source_name:string|null};
 type F={properties:Record<string,string>;geometry:{type:string;coordinates:any}};
 const URL="https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson";
-const code=(f:F)=>f.properties.ISO3166_1_Alpha_3||f.properties.ISO_A3||f.properties.ADM0_A3||"";
+const code=(f:F)=>f.properties["ISO3166-1-Alpha-3"]||f.properties.ISO_A3||f.properties.ADM0_A3||"";
 const name=(f:F)=>f.properties.name||f.properties.ADMIN||f.properties.NAME||"Country";
 const polys=(f:F)=>f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.type==="MultiPolygon"?f.geometry.coordinates:[];
 function contains(f:F,p:[number,number]){return polys(f).some((poly:any[])=>{const r=poly[0] as [number,number][];let inside=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[a,b]=r[j];if((y>p[1])!==(b>p[1])&&p[0]<(a-x)*(p[1]-y)/((b-y)||1e-9)+x)inside=!inside;}return inside;});}
