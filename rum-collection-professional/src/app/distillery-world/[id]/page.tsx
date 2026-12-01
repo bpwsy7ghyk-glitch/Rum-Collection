@@ -13,7 +13,7 @@ export default async function DistilleryDetailPage({ params }: { params: Promise
   const { id } = await params;
   const supabase = await createClient();
   const { data: d, error } = await supabase.from("distilleries")
-    .select("id,name,country_name,country_code,status,location,distillation_types,raw_material,notes,source_url,source_name,latitude,longitude,coordinate_precision,coordinates_source_url")
+    .select("id,name,country_name,country_code,status,location,address,distillation_types,raw_material,notes,source_url,source_name,latitude,longitude,coordinate_precision,coordinates_source_url")
     .eq("id", id).maybeSingle();
   if (error || !d) notFound();
 
@@ -48,7 +48,7 @@ export default async function DistilleryDetailPage({ params }: { params: Promise
           </section>
           <section>
             <h3>Location</h3>
-            <p>{d.location || d.country_name}</p>
+            <p>{d.address || d.location || d.country_name}</p>
             {d.latitude !== null && d.longitude !== null && <p>{Number(d.latitude).toFixed(5)}, {Number(d.longitude).toFixed(5)} · {d.coordinate_precision || "Precision not specified"}</p>}
             {d.coordinates_source_url && <p><a href={d.coordinates_source_url} target="_blank" rel="noreferrer">Coordinate source ↗</a></p>}
             {d.source_url && <p><a href={d.source_url} target="_blank" rel="noreferrer">Research source{d.source_name ? `: ${d.source_name}` : ""} ↗</a></p>}
