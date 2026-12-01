@@ -10,27 +10,27 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@supabase/ssr": "latest",
-    "@supabase/supabase-js": "latest",
-    "next": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "zod": "latest",
-    "d3-geo": "^3.1.1",
-    "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2",
-    "leaflet": "^1.9.4",
-    "react-leaflet": "^5.0.0"
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "3.25.76",
+    "d3-geo": "3.1.1",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2",
+    "leaflet": "1.9.4",
+    "react-leaflet": "5.0.0"
   },
   "devDependencies": {
-    "@types/node": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "eslint": "latest",
-    "eslint-config-next": "latest",
-    "typescript": "latest",
-    "@types/d3-geo": "^3.1.0",
-    "@types/topojson-client": "^3.1.0",
-    "@types/leaflet": "^1.9.20"
+    "@types/node": "26.6.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.2",
+    "eslint-config-next": "16.4.6",
+    "typescript": "5.9.3",
+    "@types/d3-geo": "3.1.0",
+    "@types/topojson-client": "3.1.0",
+    "@types/leaflet": "1.9.20"
   }
 }
