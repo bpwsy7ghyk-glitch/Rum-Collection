@@ -10,7 +10,7 @@ export default async function DistilleryWorldPage() {
   const supabase = await createClient();
   const [{ data: distilleries, error }, { data: { user } }] = await Promise.all([
     supabase.from("distilleries")
-      .select("id,name,country_code,country_name,status,distillation_types,raw_material,location,notes,source_url,source_name,aliases")
+      .select("id,name,country_code,country_name,status,distillation_types,raw_material,location,notes,source_url,source_name,aliases,latitude,longitude,coordinate_precision")
       .order("country_name").order("name"),
     supabase.auth.getUser(),
   ]);
