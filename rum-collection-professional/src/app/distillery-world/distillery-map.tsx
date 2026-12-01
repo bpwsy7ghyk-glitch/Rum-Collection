@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, Popup, TileLayer, ZoomControl, useMap } from "react-leaflet";
-import type { LatLngExpression, Map as LeafletMap } from "leaflet";
+import type { LatLngExpression } from "leaflet";
 
 export type MapDistillery = {
   id: string;
