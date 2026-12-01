@@ -32,6 +32,7 @@ export default function DistilleryWorld({distilleries,bottles}:{distilleries:D[]
  const touchMove=(e:React.TouchEvent<HTMLCanvasElement>)=>{e.preventDefault();if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch.current)zoomTo(view.current.zoom*d/pinch.current);pinch.current=d;}else if(e.touches.length===1&&drag.current){const r=e.currentTarget.getBoundingClientRect(),d=drag.current;view.current.lon=d.lon-(e.touches[0].clientX-d.x)/r.width*360/view.current.zoom;view.current.lat=Math.max(-85,Math.min(85,d.lat+(e.touches[0].clientY-d.y)/r.height*180/view.current.zoom));}};
  const active=selected?distilleries.filter(d=>d.country_code===selected.code&&d.status==="active"):[],closed=selected?distilleries.filter(d=>d.country_code===selected.code&&d.status==="closed"):[];
  const selectedBottles=selected?bottles.filter(b=>countryCode(b.country)===selected.code):[];
+
  const selectedBottles=selected?bottles.filter(b=>countryCode(b.country)===selected.code):[];
  const reset=()=>{view.current={lon:-20,lat:15,zoom:1};zoomTo(1);selectedRef.current="";setSelected(null);};
  return <main className="shell world-shell"><header className="topbar"><a className="brand" href="/">RUM COLLECTION</a><nav className="nav"><a href="/catalogue">Catalogue</a><a href="/distillery-world" aria-current="page">Distillery World</a><a href="/login">Sign in</a></nav></header>
