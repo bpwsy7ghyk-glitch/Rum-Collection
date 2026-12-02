@@ -76,20 +76,11 @@ export default function DistilleryMap({
       preferCanvas
       className="distillery-leaflet-map"
     >
-      {/* CARTO provides a visual fallback if an OpenStreetMap tile fails to load. */}
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        url="https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-        maxZoom={20}
-        keepBuffer={4}
-        updateWhenIdle
-        updateWhenZooming={false}
-      />
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
         maxZoom={19}
-        keepBuffer={4}
+        keepBuffer={5}
         updateWhenIdle
         updateWhenZooming={false}
       />
@@ -99,13 +90,13 @@ export default function DistilleryMap({
         <CircleMarker
           key={d.id}
           center={[d.latitude as number, d.longitude as number]}
-          radius={7}
+          radius={8}
           pathOptions={{
-            color: "#211b12",
-            weight: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? 2.5 : 2,
+            color: "#fff4df",
+            weight: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? 2.5 : 2.2,
             dashArray: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? "3 3" : undefined,
-            fillColor: d.status === "active" ? "#e0a83f" : "#b86f64",
-            fillOpacity: 0.96,
+            fillColor: d.status === "active" ? "#c58a35" : "#9a6664",
+            fillOpacity: 0.98,
           }}
           eventHandlers={{ click: () => onSelect(d) }}
         >
