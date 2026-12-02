@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import type { MapDistillery } from "./distillery-map";
+import SiteHeader from "@/components/site-header";
 
 type D = MapDistillery & {
   location: string | null;
@@ -98,14 +99,7 @@ export default function DistilleryWorld({ distilleries, bottles }: { distillerie
 
   return (
     <main className="shell world-shell">
-      <header className="topbar">
-        <a className="brand" href="/">RUM COLLECTION</a>
-        <nav className="nav">
-          <a href="/catalogue">Catalogue</a>
-          <a href="/distillery-world" aria-current="page">Distillery World</a>
-          <a href="/login">Sign in</a>
-        </nav>
-      </header>
+      <SiteHeader active="/distillery-world" />
 
       <section className="world-intro">
         <div className="kicker">The geography of rum</div>
