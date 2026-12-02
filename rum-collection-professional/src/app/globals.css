@@ -430,3 +430,23 @@ h1 { font: clamp(42px, 7vw, 76px)/1.02 Georgia, serif; margin:18px 0; font-weigh
  .world-map-legend { justify-content:flex-start; padding:13px 15px; }
  .world-map-legend span:last-child { flex-basis:100%; }
 }
+
+
+/* Satellite night treatment for Esri imagery: preserve terrain colour while deepening oceans and shadows. */
+.distillery-leaflet-map .leaflet-tile-pane {
+  filter: brightness(.58) saturate(.92) contrast(1.16) hue-rotate(7deg);
+}
+.distillery-leaflet-map .leaflet-overlay-pane {
+  filter: none;
+}
+.distillery-leaflet-map .leaflet-marker-pane,
+.distillery-leaflet-map .leaflet-shadow-pane {
+  filter: none;
+}
+.distillery-leaflet-map .distillery-marker-active {
+  filter: drop-shadow(0 0 5px rgba(255,205,116,.98)) drop-shadow(0 0 13px rgba(236,166,66,.72));
+}
+.distillery-leaflet-map .distillery-marker-closed {
+  filter: drop-shadow(0 0 5px rgba(210,139,139,.9)) drop-shadow(0 0 11px rgba(174,102,105,.55));
+}
+.distillery-map-loading { background:#0b1114; color:#e5c58d; }
