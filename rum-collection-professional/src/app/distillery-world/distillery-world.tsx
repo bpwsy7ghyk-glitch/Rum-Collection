@@ -67,9 +67,11 @@ export default function DistilleryWorld({ distilleries, bottles }: { distillerie
   const active = selected ? distilleries.filter((d) => d.country_code === selected.code && d.status === "active") : [];
   const closed = selected ? distilleries.filter((d) => d.country_code === selected.code && d.status === "closed") : [];
   const selectedBottles = selected ? bottles.filter((b) => countryCode(b.country) === selected.code) : [];
-  const visibleDistilleries = mode === "mine"
-    ? distilleries.filter((d) => ownedCodes.includes(d.country_code))
-    : distilleries;
+  const visibleDistilleries = distilleries.filter((d) => {
+    const matchesCountry = !selected || d.country_code === selected.code;
+    const matchesCollection = mode === "all" || ownedCodes.includes(d.country_code);
+    return matchesCountry && matchesCollection;
+  });
   const visibleMappedCount = visibleDistilleries.filter((d) => d.latitude !== null && d.longitude !== null).length;
   const visibleWithoutCoordinates = visibleDistilleries.length - visibleMappedCount;
 
@@ -79,10 +81,18 @@ export default function DistilleryWorld({ distilleries, bottles }: { distillerie
     if (country) {
       setSelected(country);
       setSelectedDistillery(null);
-      setFocus(null);
+      const countryPoints = distilleries.filter((d) => d.country_code === code && d.latitude !== null && d.longitude !== null);
+      if (countryPoints.length) {
+        const lat = countryPoints.reduce((sum, d) => sum + (d.latitude as number), 0) / countryPoints.length;
+        const lng = countryPoints.reduce((sum, d) => sum + (d.longitude as number), 0) / countryPoints.length;
+        setFocus({ lat, lng, zoom: 5, token: code + "-" + Date.now() });
+      } else {
+        setFocus(null);
+      }
     } else {
       setSelected(null);
       setSelectedDistillery(null);
+      setFocus({ lat: 17, lng: -18, zoom: 2, token: "world-" + Date.now() });
     }
   };
   const focusDistillery = (d: D) => {
@@ -145,7 +155,7 @@ export default function DistilleryWorld({ distilleries, bottles }: { distillerie
         <div className="world-map-legend">
           <span><i className="legend-active" /> Active distillery</span>
           <span><i className="legend-closed" /> Closed distillery</span>
-          <span>Map data © OpenStreetMap · CARTO</span>
+          <span>Satellite imagery © Esri · Distillery data curated by Rum Collection</span>
         </div>
       </section>
 
