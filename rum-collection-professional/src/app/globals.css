@@ -327,3 +327,24 @@ h1 { font: clamp(42px, 7vw, 76px)/1.02 Georgia, serif; margin:18px 0; font-weigh
 .cocktail-detail-photo{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:5px;margin:0 0 18px;background:#15130f}
 .cocktail-image-credit{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.7}
 .cocktail-image-credit a{color:var(--gold-light);text-decoration:underline}
+
+
+/* Premium directory dropdown */
+.site-topbar{align-items:center}
+.site-nav{align-items:center;gap:14px;overflow:visible}
+.directory-menu{position:relative;z-index:30}
+.directory-trigger{display:flex;align-items:center;gap:13px;min-height:43px;padding:0 16px;border:1px solid #786341;border-radius:4px;background:linear-gradient(145deg,#292319,#1b1915);color:var(--gold-light);font-size:12px;letter-spacing:.1em;text-transform:uppercase;list-style:none;cursor:pointer;transition:border-color .18s,background .18s}
+.directory-trigger::-webkit-details-marker{display:none}
+.directory-trigger::marker{content:""}
+.directory-trigger:hover,.directory-menu[open] .directory-trigger{border-color:var(--gold-light);background:#302719}
+.directory-trigger svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.4;transition:transform .18s}
+.directory-menu[open] .directory-trigger svg{transform:rotate(180deg)}
+.directory-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:min(310px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;padding:12px;border:1px solid #5b4b32;border-radius:6px;background:linear-gradient(160deg,#242019,#151410);box-shadow:0 18px 48px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:3px}
+.directory-caption{padding:8px 10px 11px;color:#9b896a;font-size:9px;letter-spacing:.18em;border-bottom:1px solid var(--line);margin-bottom:5px}
+.directory-dropdown>a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 10px;border-radius:3px;color:#d7cbb8;font-size:13px;transition:background .15s,color .15s}
+.directory-dropdown>a:hover,.directory-dropdown>a[aria-current="page"]{background:#332b1f;color:var(--gold-light)}
+.directory-current{color:var(--gold);font-size:8px;letter-spacing:.12em}
+.site-signin{padding:10px 2px;color:var(--muted);font-size:12px}
+.site-signin:hover{color:var(--gold-light)}
+@media(max-width:900px){.site-topbar{flex-direction:row;align-items:center}.site-nav{justify-content:flex-end}.directory-dropdown{right:0}}
+@media(max-width:560px){.site-topbar{gap:12px;padding:16px 0}.brand{font-size:16px;letter-spacing:.12em}.site-nav{gap:12px}.directory-trigger{min-height:40px;padding:0 12px;font-size:10px}.site-signin{font-size:11px}}
