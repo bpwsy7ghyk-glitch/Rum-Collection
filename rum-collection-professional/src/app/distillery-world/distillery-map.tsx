@@ -87,20 +87,35 @@ export default function DistilleryMap({
       <ZoomControl position="topright" />
       <MapController focus={focus} onZoom={onZoom} />
       {mapped.map((d) => (
-        <CircleMarker
-          key={d.id}
-          center={[d.latitude as number, d.longitude as number]}
-          radius={6.5}
-          pathOptions={{
-            color: d.status === "active" ? "#fff0c8" : "#f1d8d5",
-            weight: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? 2 : 1.8,
-            dashArray: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? "3 3" : undefined,
-            fillColor: d.status === "active" ? "#d69b3f" : "#a86f70",
-            fillOpacity: 0.96,
-            opacity: 1,
-          }}
-          eventHandlers={{ click: () => onSelect(d) }}
-        >
+        <>
+          <CircleMarker
+            key={d.id + "-halo"}
+            center={[d.latitude as number, d.longitude as number]}
+            radius={12}
+            interactive={false}
+            pathOptions={{
+              color: d.status === "active" ? "#d9a64f" : "#b47c7b",
+              weight: 1,
+              opacity: 0.24,
+              fillColor: d.status === "active" ? "#d9a64f" : "#b47c7b",
+              fillOpacity: 0.12,
+            }}
+          />
+          <CircleMarker
+            key={d.id}
+            center={[d.latitude as number, d.longitude as number]}
+            radius={6.5}
+            pathOptions={{
+              className: d.status === "active" ? "distillery-marker-active" : "distillery-marker-closed",
+              color: d.status === "active" ? "#fff0c8" : "#f1d8d5",
+              weight: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? 2 : 1.8,
+              dashArray: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? "3 3" : undefined,
+              fillColor: d.status === "active" ? "#d69b3f" : "#a86f70",
+              fillOpacity: 1,
+              opacity: 1,
+            }}
+            eventHandlers={{ click: () => onSelect(d) }}
+          >
           <Popup>
             <div className="distillery-map-popup">
               <strong><Link href={`/distillery-world/${d.id}`}>{d.name}</Link></strong>
