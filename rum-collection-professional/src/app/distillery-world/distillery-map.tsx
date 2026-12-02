@@ -23,13 +23,11 @@ function MapController({ focus, onZoom }: {
 }) {
   const map = useMap();
 
-  // Move only when an explicit focus request changes; ordinary React renders
-  // (including marker/filter updates) must never reset the user's map position.
   useEffect(() => {
     if (focus) {
       map.flyTo([focus.lat, focus.lng], focus.zoom, {
         animate: true,
-        duration: 0.85,
+        duration: 1.1,
         easeLinearity: 0.25,
       });
     }
@@ -77,12 +75,19 @@ export default function DistilleryMap({
       className="distillery-leaflet-map"
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='Imagery &copy; <a href="https://www.esri.com/">Esri</a> · Sources: Esri, Maxar, Earthstar Geographics'
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
         maxZoom={19}
         keepBuffer={5}
         updateWhenIdle
         updateWhenZooming={false}
+      />
+      <TileLayer
+        attribution='Labels &copy; <a href="https://www.esri.com/">Esri</a>'
+        url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+        maxZoom={19}
+        opacity={0.72}
+        pane="overlayPane"
       />
       <ZoomControl position="topright" />
       <MapController focus={focus} onZoom={onZoom} />
@@ -91,14 +96,14 @@ export default function DistilleryMap({
           <CircleMarker
             key={d.id + "-halo"}
             center={[d.latitude as number, d.longitude as number]}
-            radius={12}
+            radius={15}
             interactive={false}
             pathOptions={{
-              color: d.status === "active" ? "#d9a64f" : "#b47c7b",
+              color: d.status === "active" ? "#e5b45f" : "#bd8582",
               weight: 1,
-              opacity: 0.24,
-              fillColor: d.status === "active" ? "#d9a64f" : "#b47c7b",
-              fillOpacity: 0.12,
+              opacity: 0.42,
+              fillColor: d.status === "active" ? "#e5b45f" : "#bd8582",
+              fillOpacity: 0.2,
             }}
           />
           <CircleMarker
@@ -116,13 +121,13 @@ export default function DistilleryMap({
             }}
             eventHandlers={{ click: () => onSelect(d) }}
           >
-          <Popup>
-            <div className="distillery-map-popup">
-              <strong><Link href={`/distillery-world/${d.id}`}>{d.name}</Link></strong>
-              <span>{d.country_name} · {d.status === "active" ? "Active" : "Closed"} · {d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? "Approximate city location" : "Facility location"}</span>
-              {d.distillation_types.length > 0 && <small>{d.distillation_types.join(" · ")}</small>}
-            </div>
-          </Popup>
+            <Popup>
+              <div className="distillery-map-popup">
+                <strong><Link href={`/distillery-world/${d.id}`}>{d.name}</Link></strong>
+                <span>{d.country_name} · {d.status === "active" ? "Active" : "Closed"} · {d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? "Approximate city location" : "Facility location"}</span>
+                {d.distillation_types.length > 0 && <small>{d.distillation_types.join(" · ")}</small>}
+              </div>
+            </Popup>
           </CircleMarker>
         </>
       ))}
