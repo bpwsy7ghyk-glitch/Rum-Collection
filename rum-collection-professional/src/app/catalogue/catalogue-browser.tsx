@@ -10,7 +10,7 @@ export type Bottle = {
   bottler: string | null; country: string | null; vintage_year: number | null; age_statement: string | null;
   abv: number | null; volume_ml: number | null; series_name: string | null; edition_name: string | null;
   description: string | null; data_confidence: string; technical_profile: Profile | null;
-  sensory_profile: Profile | null; collector_profile: Profile | null; source_references: SourceReference[] | null;
+  sensory_profile: Profile | null; collector_profile: Profile | null; source_references: SourceReference[] | null; images?: { id: string; public_url: string; image_kind: string; alt_text: string | null }[];
 };
 
 const LABELS: Record<string, string> = {
@@ -80,7 +80,8 @@ export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
     <div className="catalogue-summary"><span>{filtered.length} {filtered.length === 1 ? "bottle" : "bottles"}</span><span>Collector&apos;s archive · Verified records</span></div>
     {filtered.length === 0 ? <div className="catalogue-empty"><h2>No bottles found</h2><p>Try another name, distillery or country.</p></div> :
       <section className="bottle-grid" aria-label="Bottle catalogue">{filtered.map((bottle) => <button className="bottle-card" key={bottle.id} onClick={() => setSelected(bottle)}>
-        <span className="bottle-card-top"><span className="bottle-card-mark">RC</span><span className="bottle-country">{bottle.country ?? "Origin not listed"}</span></span>
+        {bottle.images?.[0]?.public_url ? <img className="bottle-card-photo" src={bottle.images[0].public_url} alt={bottle.images[0].alt_text ?? bottle.official_name} loading="lazy" /> : <span className="bottle-card-mark">RC</span>}
+        <span className="bottle-country">{bottle.country ?? "Origin not listed"}</span>
         <strong>{bottle.official_name}</strong><span className="bottle-distillery">{bottle.distillery ?? bottle.producer ?? "Producer not listed"}</span>
         <span className="bottle-facts">{bottle.vintage_year ?? "—"} <i>·</i> {bottle.age_statement ?? "Age not stated"} <i>·</i> {bottle.abv != null ? `${bottle.abv}% ABV` : "ABV n/a"}</span>
         <span className="bottle-open">Open collector profile <span aria-hidden="true">↗</span></span>
@@ -88,6 +89,7 @@ export default function CatalogueBrowser({ bottles }: { bottles: Bottle[] }) {
     {selected && <div className="detail-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
       <section className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
         <button className="detail-close" onClick={() => setSelected(null)} aria-label="Close profile">×</button>
+        {selected.images?.[0]?.public_url && <img className="detail-bottle-photo" src={selected.images[0].public_url} alt={selected.images[0].alt_text ?? selected.official_name} />}
         <header className="detail-header">
           <div className="kicker">Rum Collection <span> / </span> Bottle dossier</div>
           <p className="detail-origin">{selected.country ?? "Origin not listed"}</p>
