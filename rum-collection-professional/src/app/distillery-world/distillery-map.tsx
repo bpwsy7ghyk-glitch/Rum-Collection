@@ -74,7 +74,6 @@ export default function DistilleryMap({
       zoomControl={false}
       worldCopyJump={false}
       preferCanvas
-      worldCopyJump
       className="distillery-leaflet-map"
     >
       <TileLayer
