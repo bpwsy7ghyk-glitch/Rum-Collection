@@ -123,7 +123,8 @@ export default function DistilleryMap({
               {d.distillation_types.length > 0 && <small>{d.distillation_types.join(" · ")}</small>}
             </div>
           </Popup>
-        </CircleMarker>
+          </CircleMarker>
+        </>
       ))}
     </MapContainer>
   );
