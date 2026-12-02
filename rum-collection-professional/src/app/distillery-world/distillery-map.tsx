@@ -53,27 +53,28 @@ export default function DistilleryMap({
   onSelect: (d: MapDistillery) => void;
   onZoom: (zoom: number) => void;
 }) {
-  const center: LatLngExpression = [17, -18];
+  const center: LatLngExpression = [18, -12];
   const mapped = distilleries.filter((d) => d.latitude !== null && d.longitude !== null);
 
   return (
     <MapContainer
       center={center}
-      zoom={2}
+      zoom={2.35}
       minZoom={2}
       maxZoom={19}
       zoomSnap={0.25}
       zoomDelta={0.5}
-      wheelPxPerZoomLevel={100}
+      wheelPxPerZoomLevel={85}
       scrollWheelZoom
       zoomAnimation
       fadeAnimation
       markerZoomAnimation
       inertia
-      inertiaDeceleration={3000}
+      inertiaDeceleration={2200}
       zoomControl={false}
       worldCopyJump={false}
       preferCanvas
+      worldCopyJump
       className="distillery-leaflet-map"
     >
       <TileLayer
@@ -90,13 +91,14 @@ export default function DistilleryMap({
         <CircleMarker
           key={d.id}
           center={[d.latitude as number, d.longitude as number]}
-          radius={8}
+          radius={6.5}
           pathOptions={{
-            color: "#fff4df",
-            weight: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? 2.5 : 2.2,
+            color: d.status === "active" ? "#fff0c8" : "#f1d8d5",
+            weight: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? 2 : 1.8,
             dashArray: d.coordinate_precision === "locality" || d.coordinate_precision === "region" || d.coordinate_precision === "approximate" ? "3 3" : undefined,
-            fillColor: d.status === "active" ? "#c58a35" : "#9a6664",
-            fillOpacity: 0.98,
+            fillColor: d.status === "active" ? "#d69b3f" : "#a86f70",
+            fillOpacity: 0.96,
+            opacity: 1,
           }}
           eventHandlers={{ click: () => onSelect(d) }}
         >
