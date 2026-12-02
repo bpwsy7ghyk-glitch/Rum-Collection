@@ -322,3 +322,8 @@ h1 { font: clamp(42px, 7vw, 76px)/1.02 Georgia, serif; margin:18px 0; font-weigh
  .world-map-head{flex-direction:row;align-items:center}
  .world-map-actions{width:auto}
 }
+
+.cocktail-card .cocktail-photo{display:block;width:100%;height:180px;object-fit:cover;border-radius:4px;background:#15130f}
+.cocktail-detail-photo{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:5px;margin:0 0 18px;background:#15130f}
+.cocktail-image-credit{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.7}
+.cocktail-image-credit a{color:var(--gold-light);text-decoration:underline}
