@@ -371,3 +371,62 @@ h1 { font: clamp(42px, 7vw, 76px)/1.02 Georgia, serif; margin:18px 0; font-weigh
 .world-map-legend{background:#141511;color:#b8ad9b}
 .world-map-toolbar select{background:#111719;border-color:#725a38}
 @media(max-width:560px){.directory-dropdown{right:0;left:auto}}
+
+
+/* Distillery World — premium cartographic finish */
+.world-shell { padding-bottom: 34px; }
+.world-intro { position:relative; padding: clamp(30px,5vw,58px) 0 28px; }
+.world-intro::after { content:""; display:block; width:108px; height:1px; margin-top:22px; background:linear-gradient(90deg,#e1bd7c,transparent); }
+.world-intro h1 { color:#f1e5d0; text-shadow:0 8px 34px rgba(206,158,83,.12); letter-spacing:-.035em; }
+.world-intro .lead { max-width:700px; color:#b8b0a3; font-size:15px; line-height:1.75; }
+.world-map-card-detailed {
+  overflow:hidden; position:relative; border:1px solid rgba(190,151,91,.58);
+  border-radius:13px; background:linear-gradient(145deg,rgba(20,27,29,.98),rgba(15,17,17,.98));
+  box-shadow:0 24px 70px rgba(0,0,0,.48),0 0 0 1px rgba(239,204,145,.035) inset,0 0 38px rgba(190,143,65,.09);
+}
+.world-map-head { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:22px 25px 18px; border-bottom:1px solid rgba(192,154,96,.17); background:linear-gradient(110deg,#201d17 0%,#151c1e 58%,#111719 100%); }
+.world-map-head p { margin:9px 0 0; max-width:620px; color:#aaa394; font-size:12px; line-height:1.6; }
+.world-map-actions button,.world-map-actions .world-zoom-level { border:1px solid #665337; border-radius:5px; background:linear-gradient(145deg,#292319,#171713); color:#e4c58f; padding:10px 13px; font-size:11px; letter-spacing:.035em; }
+.world-map-actions button { cursor:pointer; transition:all .2s ease; }
+.world-map-actions button:hover { border-color:#d4ad70; background:#33291b; box-shadow:0 0 20px rgba(210,166,94,.13); }
+.world-map-toolbar { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:9px 18px; padding:20px 25px; background:linear-gradient(110deg,#171713,#11191b); border-bottom:1px solid rgba(192,154,96,.16); }
+.world-map-toolbar label { grid-column:1/-1; color:#c5a875; font-size:10px; text-transform:uppercase; letter-spacing:.17em; }
+.world-map-toolbar select { width:100%; min-height:46px; padding:0 14px; color:#f0e5d2; border:1px solid #79613d; border-radius:6px; background:#101719; outline:none; }
+.world-map-toolbar select:focus { border-color:#e1bd7c; box-shadow:0 0 0 3px rgba(210,166,94,.11); }
+.world-map-data-count { align-self:center; color:#c0b5a3; font-size:12px; line-height:1.5; }
+.world-filter-options { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:4px; }
+.world-filter-options button { min-height:44px; padding:10px 12px; border:1px solid #4a4233; border-radius:6px; color:#bcb19f; background:linear-gradient(145deg,#1b1b18,#131716); font-size:12px; cursor:pointer; transition:all .2s ease; }
+.world-filter-options button.selected { border-color:#c9a46b; color:#f1d7a7; background:linear-gradient(145deg,#3a2e1d,#211d16); box-shadow:inset 0 0 18px rgba(218,173,97,.08),0 0 18px rgba(218,173,97,.08); }
+.world-filter-options button:hover { border-color:#a88753; color:#f3dfbd; }
+.world-leaflet-frame { position:relative; height:clamp(440px,62vh,720px); min-height:440px; overflow:hidden; background:#0b1114; border-top:1px solid rgba(234,198,135,.08); border-bottom:1px solid rgba(234,198,135,.12); }
+.distillery-leaflet-map { width:100%; height:100%; background:#0b1114; isolation:isolate; }
+.distillery-leaflet-map .leaflet-tile-pane { filter:grayscale(.78) saturate(.48) brightness(.64) contrast(1.18); }
+.distillery-leaflet-map .leaflet-overlay-pane { filter:drop-shadow(0 0 5px rgba(223,174,94,.34)); }
+.distillery-leaflet-map .leaflet-control-zoom { margin:18px !important; border:1px solid rgba(197,160,101,.5) !important; border-radius:8px !important; overflow:hidden; box-shadow:0 8px 28px rgba(0,0,0,.4) !important; }
+.distillery-leaflet-map .leaflet-control-zoom a { width:36px !important; height:36px !important; line-height:36px !important; font-size:19px !important; }
+.distillery-leaflet-map .leaflet-control-attribution { margin:0 8px 7px 0; padding:3px 7px; border:1px solid rgba(180,147,93,.2); border-radius:4px; font-size:9px; }
+.distillery-leaflet-map .leaflet-popup-content-wrapper { border-radius:8px; }
+.distillery-map-popup { display:flex; flex-direction:column; gap:7px; min-width:170px; padding:3px; }
+.distillery-map-popup strong { font:17px/1.2 Georgia,serif; }
+.distillery-map-popup span { font-size:11px; line-height:1.5; }
+.distillery-map-popup small { font-size:10px; line-height:1.5; }
+.distillery-leaflet-map .distillery-marker-active { filter:drop-shadow(0 0 5px rgba(240,190,105,.95)); }
+.distillery-leaflet-map .distillery-marker-closed { filter:drop-shadow(0 0 4px rgba(190,127,127,.8)); }
+.world-map-legend { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 18px; padding:15px 22px; border-top:1px solid rgba(190,151,91,.14); background:linear-gradient(100deg,#171713,#111719); color:#aaa18f; font-size:10px; letter-spacing:.025em; }
+.world-map-legend span { display:inline-flex; align-items:center; gap:8px; }
+.world-map-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; box-shadow:0 0 9px currentColor; }
+.world-map-legend .legend-active { background:#d7a34d; color:#d7a34d; }
+.world-map-legend .legend-closed { background:#ad7778; color:#ad7778; }
+.world-results { margin-top:30px; padding:clamp(18px,3vw,28px); border:1px solid rgba(190,151,91,.23); border-radius:10px; background:linear-gradient(145deg,rgba(28,26,21,.9),rgba(17,22,22,.94)); box-shadow:0 15px 42px rgba(0,0,0,.2); }
+.world-empty h2,.world-country-title h2 { color:#ead7b7; text-shadow:0 5px 24px rgba(190,143,65,.08); }
+.world-distillery-card { border-color:rgba(181,145,89,.24); border-radius:7px; background:linear-gradient(145deg,rgba(39,34,26,.88),rgba(20,24,23,.96)); transition:border-color .2s,transform .2s,box-shadow .2s; }
+.world-distillery-card:hover,.world-distillery-card.is-selected { border-color:#a98754; box-shadow:0 8px 25px rgba(0,0,0,.22),0 0 20px rgba(190,143,65,.06); transform:translateY(-1px); }
+@media(max-width:680px) {
+ .world-map-head { padding:19px 17px 16px; }
+ .world-map-toolbar { grid-template-columns:1fr; padding:17px; }
+ .world-map-toolbar label,.world-filter-options { grid-column:1; }
+ .world-map-data-count { padding:5px 1px; }
+ .world-leaflet-frame { height:58vh; min-height:420px; }
+ .world-map-legend { justify-content:flex-start; padding:13px 15px; }
+ .world-map-legend span:last-child { flex-basis:100%; }
+}
