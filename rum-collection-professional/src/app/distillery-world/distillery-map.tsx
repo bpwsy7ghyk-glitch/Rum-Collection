@@ -76,9 +76,18 @@ export default function DistilleryMap({
       preferCanvas
       className="distillery-leaflet-map"
     >
+      {/* CARTO provides a visual fallback if an OpenStreetMap tile fails to load. */}
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Tiles style by <a href="https://www.hotosm.org/">Humanitarian OpenStreetMap Team</a>'
-        url="https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        url="https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+        maxZoom={20}
+        keepBuffer={4}
+        updateWhenIdle
+        updateWhenZooming={false}
+      />
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         maxZoom={19}
         keepBuffer={4}
         updateWhenIdle
