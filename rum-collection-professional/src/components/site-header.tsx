@@ -19,11 +19,11 @@ export default function SiteHeader({ active }: { active?: string }) {
       <nav className="nav site-nav" aria-label="Main navigation">
         <details className="directory-menu">
           <summary className="directory-trigger">
-            <span>Directory</span>
+            <span>Explore</span>
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" /></svg>
           </summary>
           <div className="directory-dropdown">
-            <span className="directory-caption">EXPLORE RUM COLLECTION</span>
+            <span className="directory-caption">RUM COLLECTION · NAVIGATION</span>
             {links.map((link) => (
               <a key={link.href} href={link.href} aria-current={active === link.href ? "page" : undefined}>
                 {link.label}
