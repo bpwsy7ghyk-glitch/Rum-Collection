@@ -450,3 +450,170 @@ h1 { font: clamp(42px, 7vw, 76px)/1.02 Georgia, serif; margin:18px 0; font-weigh
   filter: drop-shadow(0 0 5px rgba(210,139,139,.9)) drop-shadow(0 0 11px rgba(174,102,105,.55));
 }
 .distillery-map-loading { background:#0b1114; color:#e5c58d; }
+
+
+/* =========================================================
+   RUM COLLECTION — GOLD / BROWN NAUTICAL IDENTITY
+   Shared global treatment for every route.
+   ========================================================= */
+:root {
+  color-scheme: dark;
+  --bg: #17110c;
+  --panel: #241a12;
+  --panel-2: #302216;
+  --gold: #bd914c;
+  --gold-light: #e2c184;
+  --text: #f3eadb;
+  --muted: #b6a48a;
+  --line: #57432c;
+  --rum-brown: #3a2819;
+  --rum-brown-deep: #21170f;
+  --rum-parchment: #d8c39d;
+  --rum-gold: #c49a58;
+}
+html { background: var(--bg); }
+body {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(151,105,47,.24), transparent 55%),
+    radial-gradient(ellipse at 5% 48%, rgba(91,55,27,.16), transparent 38%),
+    linear-gradient(180deg, #21170f 0%, #17110c 48%, #130e09 100%);
+}
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .34;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760' viewBox='0 0 760 760'%3E%3Cg fill='none' stroke='%23c49a58' stroke-width='2' opacity='.24'%3E%3Ccircle cx='380' cy='380' r='142'/%3E%3Ccircle cx='380' cy='380' r='126' stroke-dasharray='3 8'/%3E%3Cpath d='M380 194V566M194 380H566M249 249L511 511M511 249L249 511'/%3E%3Cpath d='M380 218L400 360L380 340L360 360Z M542 380L400 400L420 380L400 360Z M380 542L360 400L380 420L400 400Z M218 380L360 360L340 380L360 400Z' fill='%23c49a58' fill-opacity='.12'/%3E%3Cpath d='M380 238L392 368L380 380L368 368Z M522 380L392 392L380 380L392 368Z M380 522L368 392L380 380L392 392Z M238 380L368 368L380 380L368 392Z'/%3E%3Cpath d='M92 592a92 92 0 0 1 184 0M110 592h148M126 592l18-50 42-25 42 25 18 50M186 517v-32m-12 0h24'/%3E%3Cpath d='M535 112l112 32-18 18-112-32zM535 112l-22 13 112 32 22-13M548 122l-22 22m49-14-22 22m49-14-22 22M513 145l-22 19 145 42 18-20'/%3E%3Cpath d='M84 160q72-38 144 0l-12 14H96zM96 174v62m120-62v62M96 236q60 28 120 0M108 191h96M108 211h96'/%3E%3C/g%3E%3Cg fill='%23c49a58' opacity='.28' font-family='Georgia,serif' font-size='17' text-anchor='middle'%3E%3Ctext x='380' y='210'%3EN%3C/text%3E%3Ctext x='550' y='386'%3EE%3C/text%3E%3Ctext x='380' y='580'%3ES%3C/text%3E%3Ctext x='210' y='386'%3EW%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 93% 18%;
+  background-size: min(72vw, 760px);
+  filter: sepia(.25);
+}
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .12;
+  background-image: repeating-linear-gradient(0deg, transparent 0 4px, rgba(223,190,135,.025) 5px, transparent 6px);
+}
+.shell { position: relative; }
+.topbar, .site-topbar {
+  border-bottom-color: rgba(196,154,88,.34);
+  background: linear-gradient(90deg, rgba(35,25,16,.88), rgba(27,19,12,.68));
+}
+.brand { color: var(--gold-light); text-shadow: 0 2px 18px rgba(196,154,88,.2); }
+.nav, .site-nav { color: #c1ad8d; }
+.directory-trigger {
+  border-color: #8b693b;
+  background: linear-gradient(135deg, #49321d, #24190f 76%);
+  color: #efd5a3;
+}
+.directory-dropdown {
+  border-color: #80613a;
+  background: linear-gradient(155deg, rgba(55,39,24,.99), rgba(28,19,12,.99));
+}
+.directory-dropdown>a { color: #e0cfb4; }
+.directory-dropdown>a:hover,.directory-dropdown>a[aria-current="page"] { background: #4a351f; color: #f2d9a9; }
+.kicker, .catalogue-tools label, .auth-form label, .collection-add-form label { color: #d0a764; }
+h1, .section h2, .world-empty h2, .world-country-title h2,
+.globe-heading h2, .country-directory-heading h2 { color: #f0dfc1; }
+.lead { color: #c9b99f; }
+.card, .dashboard-module, .bottle-card, .auth-card, .collection-add,
+.world-distillery-card, .world-results, .catalogue-tools {
+  border-color: rgba(185,142,78,.34);
+  background: linear-gradient(145deg, rgba(62,43,26,.94), rgba(34,24,16,.96));
+}
+.card strong, .bottle-card strong, .collection-add h2, .collection-list-heading h2,
+.detail-panel h2, .detail-header h2 { color: #e7c78e; }
+.button { border-color: #b88d4e; color: #f0dfc1; }
+.button.primary { border-color: #c39a5c; background: linear-gradient(135deg,#d0aa6c,#a97937); color: #21160c; }
+.section, .footer { border-color: rgba(185,142,78,.28); }
+.footer { color: #b19b79; }
+.catalogue-tools input,.catalogue-tools select,
+.auth-form input,.collection-add-form input,.collection-add-form select {
+  background: #1b130d;
+  border-color: #705332;
+  color: #f2e7d4;
+}
+.detail-panel {
+  background: linear-gradient(160deg, #2b1e13, #1b130d);
+  border-color: #8b693e;
+}
+.detail-close { background: #24190f; color: #f0d7a8; }
+.detail-tags span { border-color: #755832; color: #e6c891; }
+.detail-specs strong, .profile-field-value, .profile-nested dd { color: #f0e4d1; }
+.profile-section, .profile-field, .source-list li { border-color: rgba(185,142,78,.24); }
+.profile-note { border-color: #725632; background: #342416; }
+.world-map-card-detailed, .globe-frame, .world-results {
+  border-color: rgba(194,153,88,.48);
+  box-shadow: 0 22px 62px rgba(0,0,0,.38), 0 0 28px rgba(190,143,65,.07);
+}
+.world-map-head, .world-map-toolbar, .world-map-legend {
+  background: linear-gradient(105deg, #332316, #211b14 65%, #17140f);
+}
+.world-map-toolbar select, .world-map-actions button, .world-reset {
+  background: #281b10;
+  border-color: #84643b;
+  color: #efd5a3;
+}
+.world-map-legend { color: #c0ad8e; }
+.world-map-legend .legend-active { background: #d8ad68; color: #d8ad68; }
+.site-signin { color: #c3ad8b; }
+
+/* Shared responsive guardrails: all routes, not only the catalogue. */
+img, video, canvas, svg { max-width: 100%; }
+.shell { width: min(1240px, calc(100% - 48px)); }
+button, input, select, textarea { max-width: 100%; }
+.dashboard-grid, .bottle-grid, .cards, .section-module-grid { min-width: 0; }
+.dashboard-module, .card, .bottle-card { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .shell { width: min(100% - 36px, 760px); }
+  .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bottle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  body::before {
+    opacity: .22;
+    background-position: 115% 9%;
+    background-size: 118vw auto;
+  }
+  .shell { width: calc(100% - 30px); }
+  .topbar, .site-topbar { gap: 10px; padding: 15px 0; }
+  .brand { font-size: 14px; letter-spacing: .1em; white-space: nowrap; }
+  .site-nav { gap: 8px; }
+  .directory-trigger { min-height: 39px; padding: 0 10px; font-size: 9px; letter-spacing: .1em; }
+  .site-signin { font-size: 10px; }
+  .hero { padding: 54px 0 42px; }
+  .hero h1 { font-size: clamp(40px, 12vw, 58px); }
+  .lead { font-size: 15px; line-height: 1.65; }
+  .dashboard-grid, .bottle-grid, .cards, .section-module-grid { grid-template-columns: minmax(0, 1fr); }
+  .catalogue-intro { padding: 42px 0 24px; }
+  .catalogue-tools { grid-template-columns: minmax(0,1fr); }
+  .collection-add-form { grid-template-columns: minmax(0,1fr); }
+  .collection-add-form label:first-child,
+  .collection-add-form button { grid-column: auto; }
+  .collection-list-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .detail-facts, .detail-specs, .profile-field-grid { grid-template-columns: minmax(0,1fr); }
+  .world-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .world-distillery-columns { grid-template-columns: minmax(0,1fr); }
+  .world-map-head { align-items: flex-start; flex-direction: column; }
+  .world-map-actions { flex-wrap: wrap; }
+  .world-leaflet-frame { min-height: 360px; height: 58vh; }
+  .globe-frame { padding: 15px 12px; }
+  .globe-heading { align-items: flex-start; flex-direction: column; }
+  .auth-card { margin: 34px auto 60px; }
+}
+@media (max-width: 380px) {
+  .brand { font-size: 12px; letter-spacing: .08em; }
+  .site-nav { gap: 6px; }
+  .directory-trigger { padding: 0 8px; }
+}
